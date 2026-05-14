@@ -1,1646 +1,2188 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ออมทองพรีเมียม - ระบบออมเงินเพื่อรับทอง</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>EVRENTAL PRO - Premium Car Rental</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- SheetJS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 <style>
-  :root {
-    --gold: #D4AF37;
-    --gold-light: #F4E5B3;
-    --gold-dark: #AA8B2B;
-    --black: #1A1A1A;
-    --gray-dark: #4A4A4A;
-    --gray: #8A8A8A;
-    --gray-light: #F3F4F6;
-    --bg-color: #FAFAFB;
-    --white: #FFFFFF;
-    --red: #EF4444;
-    --green: #10B981;
-    --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
-    --shadow-md: 0 8px 24px rgba(0,0,0,0.08);
-    --radius: 16px;
+  /* ================= VARIABLES & THEMES ================= */
+  :root[data-theme="light"] {
+    --primary: #0F9D8D; 
+    --primary-hover: #0a7d70;
+    --primary-light: #e0f2f1;
+    --bg-body: #f4f7f6; 
+    --bg-card: #ffffff; 
+    --bg-input: #ffffff;
+    --text-main: #1e293b; 
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+    --shadow-md: 0 10px 25px rgba(0,0,0,0.08);
+    --shadow-lg: 0 20px 40px rgba(0,0,0,0.12);
+    --danger: #ef4444; --warning: #f59e0b; --success: #10b981; --info: #3b82f6; --purple: #8b5cf6;
+    --glass: rgba(255,255,255,0.85);
+    --hero-overlay: linear-gradient(135deg, #0F9D8D 0%, #2563eb 100%);
+  }
+  
+  :root[data-theme="dark"] {
+    --primary: #3DC4B5; 
+    --primary-hover: #4fd1c5;
+    --primary-light: rgba(61,196,181,0.15);
+    --bg-body: #0f172a; 
+    --bg-card: #1e293b; 
+    --bg-input: #0f172a;
+    --text-main: #f8fafc; 
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --shadow-sm: 0 2px 4px rgba(0,0,0,0.2);
+    --shadow-md: 0 10px 25px rgba(0,0,0,0.3);
+    --shadow-lg: 0 20px 40px rgba(0,0,0,0.4);
+    --danger: #f87171; --warning: #fbbf24; --success: #34d399; --info: #60a5fa; --purple: #a78bfa;
+    --glass: rgba(30,41,59,0.92);
+    --hero-overlay: linear-gradient(135deg, #0a6b62 0%, #1d4ed8 100%);
   }
 
-  * { 
-    box-sizing: border-box; 
-    margin: 0; 
-    padding: 0; 
-    font-family: 'Sarabun', sans-serif; 
-    -webkit-tap-highlight-color: transparent; 
-  }
-  
-  body { 
-    background: var(--bg-color); 
-    color: var(--black); 
-    overflow-x: hidden;
-    overscroll-behavior-y: none;
-  }
-  h1, h2, h3, .serif { font-family: 'Playfair Display', serif; }
-  
+  /* ================= RESET & BASE ================= */
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; }
+  body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.6; transition: background 0.3s, color 0.3s; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3, h4 { font-family: 'Prompt', sans-serif; color: var(--text-main); }
+  button { cursor: pointer; border: none; background: transparent; color: inherit; transition: all 0.2s; font-family: 'Kanit', sans-serif; }
+  img { max-width: 100%; height: auto; }
+  a { color: var(--primary); text-decoration: none; }
+
+  /* ================= SCROLLBAR ================= */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-body); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+  /* ================= UTILITIES ================= */
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+  .flex { display: flex; } .grid { display: grid; }
+  .items-center { align-items: center; } .justify-between { justify-content: space-between; } .justify-center { justify-content: center; }
+  .gap-2 { gap: 8px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; }
+  .mt-2 { margin-top: 8px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; }
+  .mb-2 { margin-bottom: 8px; } .mb-4 { margin-bottom: 16px; }
+  .p-3 { padding: 12px; } .p-4 { padding: 16px; }
+  .text-center { text-align: center; } .text-right { text-align: right; }
+  .text-primary { color: var(--primary); } .text-muted { color: var(--text-muted); font-size: 0.9rem; }
+  .text-success { color: var(--success); } .text-danger { color: var(--danger); }
+  .text-warning { color: var(--warning); } .text-info { color: var(--info); }
+  .text-sm { font-size: 0.85rem; } .text-lg { font-size: 1.1rem; } .text-xl { font-size: 1.3rem; }
+  .font-bold { font-weight: 600; } .w-full { width: 100%; }
   .hidden { display: none !important; }
-  .flex { display: flex; }
-  .grid { display: grid; }
-  .items-center { align-items: center; }
-  .justify-between { justify-content: space-between; }
-  .justify-center { justify-content: center; }
-  .gap-2 { gap: 8px; } .gap-4 { gap: 16px; }
-  .mt-4 { margin-top: 16px; } .mb-4 { margin-bottom: 16px; }
-  .text-center { text-align: center; }
+  .rounded-full { border-radius: 999px; }
+  .overflow-hidden { overflow: hidden; }
+  .flex-wrap { flex-wrap: wrap; }
+  .flex-1 { flex: 1; }
+  .cursor-pointer { cursor: pointer; }
   
-  /* Buttons - Touch Friendly */
-  .btn { 
-    padding: 14px 20px; 
-    border-radius: 14px; 
-    border: none; 
-    font-weight: 600; 
-    font-size: 15px; 
-    cursor: pointer; 
-    transition: all 0.2s; 
-    display: inline-flex; 
-    align-items: center; 
-    justify-content: center; 
-    gap: 8px;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .btn-primary { background: var(--gold); color: white; box-shadow: 0 4px 12px rgba(212,175,55,0.3); }
-  .btn-primary:active { transform: scale(0.96); opacity: 0.9; } 
-  .btn-outline { background: white; border: 1.5px solid var(--gold); color: var(--gold); }
-  .btn-outline:active { transform: scale(0.96); background: var(--gold-light); }
-  .btn-danger { background: var(--red); color: white; }
-  .btn-danger:active { transform: scale(0.96); opacity: 0.9; }
-  .btn-success { background: var(--green); color: white; }
-  .btn-success:active { transform: scale(0.96); opacity: 0.9; }
-  .btn-sm { padding: 10px 16px; font-size: 13px; border-radius: 10px; }
-  
-  /* Inputs */
-  .form-group { margin-bottom: 20px; text-align: left; }
-  .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-dark); margin-bottom: 8px; }
-  .form-control { 
-    width: 100%; 
-    padding: 14px 16px; 
-    border: 1.5px solid #E5E7EB; 
-    border-radius: 14px; 
-    font-size: 16px; 
-    outline: none; 
-    transition: 0.2s; 
-    background: white; 
-    appearance: none;
-  }
-  .form-control:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-light); }
-  .form-control:disabled, .form-control[readonly] { background: var(--gray-light); color: var(--gray); cursor: not-allowed; }
-  
-  /* Cards */
+  /* ================= ANIMATIONS ================= */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @keyframes bounce-in { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.05); } 100% { transform: scale(1); opacity: 1; } }
+
+  .animate-fade { animation: fadeIn 0.4s ease forwards; }
+  .animate-slide-up { animation: slideUp 0.3s ease forwards; }
+  .animate-bounce-in { animation: bounce-in 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+
+  /* ================= UI COMPONENTS ================= */
   .card { 
-    background: white; 
-    border-radius: var(--radius); 
-    padding: 20px; 
-    box-shadow: var(--shadow-sm); 
-    margin-bottom: 20px; 
-    border: 1px solid #F3F4F6; 
+    background: var(--bg-card); border-radius: 20px; padding: 24px; 
+    box-shadow: var(--shadow-sm); border: 1px solid var(--border); 
+    transition: transform 0.25s, box-shadow 0.25s; 
+    animation: fadeIn 0.4s ease forwards;
   }
-  .card-title { font-size: 18px; font-weight: 700; color: var(--black); margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .card-flat { background: var(--bg-card); border-radius: 20px; padding: 24px; border: 1px solid var(--border); }
+
+  /* Skeleton loader */
+  .skeleton { background: linear-gradient(90deg, var(--border) 25%, var(--bg-body) 50%, var(--border) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+
+  /* Inputs */
+  .input-group { margin-bottom: 16px; position: relative; }
+  .input-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.3px; }
+  .input-control { 
+    width: 100%; padding: 12px 16px; border-radius: 12px; 
+    border: 1.5px solid var(--border); background: var(--bg-input); 
+    color: var(--text-main); font-size: 1rem; transition: all 0.2s; 
+    font-family: 'Kanit', sans-serif;
+  }
+  .input-control:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px var(--primary-light); }
+  .input-control::placeholder { color: var(--text-muted); opacity: 0.6; }
+  select.input-control { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; padding-right: 40px; }
+  input[type="file"].input-control { padding: 8px; }
+  textarea.input-control { resize: vertical; min-height: 80px; }
+
+  /* Input with icon prefix */
+  .input-with-icon { position: relative; }
+  .input-with-icon .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; pointer-events: none; }
+  .input-with-icon .input-control { padding-left: 40px; }
+
+  /* Buttons */
+  .btn { 
+    display: inline-flex; align-items: center; justify-content: center; 
+    gap: 8px; padding: 12px 24px; border-radius: 12px; 
+    font-weight: 600; font-size: 1rem; transition: all 0.2s; 
+    text-align: center; font-family: 'Kanit', sans-serif; white-space: nowrap;
+    position: relative; overflow: hidden;
+  }
+  .btn::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0); transition: background 0.2s; border-radius: inherit; }
+  .btn:active::after { background: rgba(255,255,255,0.15); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; }
   
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: white; box-shadow: 0 4px 14px rgba(15,157,141,0.3); }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,157,141,0.4); }
+  .btn-primary:active:not(:disabled) { transform: translateY(0); }
+  
+  .btn-outline { border: 1.5px solid var(--border); color: var(--text-main); background: transparent; }
+  .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+  
+  .btn-danger { background: rgba(239,68,68,0.1); color: var(--danger); }
+  .btn-danger:hover:not(:disabled) { background: rgba(239,68,68,0.2); }
+  .btn-success { background: rgba(16,185,129,0.1); color: var(--success); }
+  .btn-success:hover:not(:disabled) { background: rgba(16,185,129,0.2); }
+  .btn-warning { background: var(--warning); color: white; box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
+  .btn-warning:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(245,158,11,0.4); }
+  .btn-info { background: var(--info); color: white; }
+  .btn-info:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--text-muted); }
+  .btn-ghost:hover { background: var(--primary-light); color: var(--primary); }
+  
+  .btn-sm { padding: 8px 16px; font-size: 0.88rem; border-radius: 8px; gap: 6px; }
+  .btn-xs { padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; gap: 4px; }
+  .btn-lg { padding: 16px 32px; font-size: 1.1rem; border-radius: 14px; }
+  .btn-icon { padding: 10px; border-radius: 10px; }
+  .btn-icon.btn-sm { padding: 8px; border-radius: 8px; }
+
+  /* Floating action button */
+  .fab { 
+    position: fixed; bottom: 90px; right: 20px; 
+    width: 56px; height: 56px; border-radius: 50%; 
+    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+    color: white; font-size: 1.3rem; 
+    box-shadow: 0 6px 20px rgba(15,157,141,0.45);
+    z-index: 500; display: none; align-items: center; justify-content: center;
+    transition: all 0.3s; cursor: pointer;
+  }
+  .fab:hover { transform: scale(1.1) rotate(15deg); }
+  @media (max-width: 768px) { .fab { display: flex; } }
+
   /* Badges */
-  .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .bg-green { background: #D1FAE5; color: #065F46; }
-  .bg-red { background: #FEE2E2; color: #991B1B; }
-  .bg-yellow { background: #FEF3C7; color: #92400E; }
-  .bg-gold { background: var(--gold-light); color: var(--gold-dark); }
+  .badge { 
+    padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; 
+    font-weight: 600; display: inline-flex; align-items: center; gap: 4px; 
+    white-space: nowrap;
+  }
+  .badge-success { background: rgba(16,185,129,0.12); color: var(--success); }
+  .badge-warning { background: rgba(245,158,11,0.12); color: var(--warning); }
+  .badge-danger { background: rgba(239,68,68,0.12); color: var(--danger); }
+  .badge-info { background: rgba(59,130,246,0.12); color: var(--info); }
+  .badge-purple { background: rgba(139,92,246,0.12); color: var(--purple); }
+  .badge-primary { background: var(--primary-light); color: var(--primary); }
 
-  /* Login Page */
-  #page-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #FAFAFB 0%, var(--gold-light) 100%); }
-  .login-box { width: 100%; max-width: 400px; background: white; padding: 40px 30px; border-radius: 24px; box-shadow: var(--shadow-md); text-align: center; }
-  .login-logo { width: 80px; height: 80px; background: var(--gold-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px; overflow: hidden; box-shadow: var(--shadow-sm); }
-  
-  /* Customer Nav Elements */
-  .app-header { 
-    background: rgba(255,255,255,0.85); 
-    backdrop-filter: blur(12px); 
-    -webkit-backdrop-filter: blur(12px); 
-    padding: calc(16px + env(safe-area-inset-top)) 20px 16px; 
-    display: flex; 
-    align-items: center; 
-    justify-content: space-between; 
-    box-shadow: 0 1px 0 rgba(0,0,0,0.05); 
-    position: sticky; 
-    top: 0; 
-    z-index: 50; 
-  }
-  .app-container { padding: 20px; padding-bottom: 140px; max-width: 600px; margin: 0 auto; }
-  
-  /* Shared Bottom Nav Styles */
-  .bottom-nav, .admin-bottom-nav { 
-    position: fixed; 
-    bottom: 0; 
-    left: 0; 
-    right: 0; 
-    background: rgba(255,255,255,0.9); 
-    backdrop-filter: blur(12px); 
-    -webkit-backdrop-filter: blur(12px); 
-    box-shadow: 0 -4px 20px rgba(0,0,0,0.04); 
-    display: flex; 
-    justify-content: space-around; 
-    padding: 12px 10px calc(16px + env(safe-area-inset-bottom)); 
-    border-top-left-radius: 24px; 
-    border-top-right-radius: 24px; 
-    z-index: 100; 
-    max-width: 600px; 
-    margin: 0 auto; 
-    border-top: 1px solid rgba(0,0,0,0.05);
-  }
-  .nav-item { 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    color: var(--gray); 
-    font-size: 11px; 
-    font-weight: 600; 
-    gap: 4px; 
-    cursor: pointer; 
-    transition: 0.2s; 
-    padding: 8px;
-    border-radius: 12px;
-    user-select: none;
-    -webkit-user-select: none;
-    position: relative;
-    flex: 1;
-  }
-  .nav-item:active { transform: scale(0.9); background: rgba(0,0,0,0.03); }
-  .nav-item.active { color: var(--gold); }
-  .nav-icon { font-size: 24px; margin-bottom: 2px; }
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 
-  /* Device Specific Displays */
-  .desktop-only { display: block; }
-  .mobile-only { display: none !important; }
+  /* Stat cards */
+  .stat-icon { 
+    width: 56px; height: 56px; border-radius: 16px; 
+    display: flex; align-items: center; justify-content: center; 
+    font-size: 1.4rem; flex-shrink: 0;
+  }
+  .stat-value { font-size: 1.9rem; font-weight: 700; font-family: 'Prompt', sans-serif; line-height: 1.1; }
+  .stat-label { font-size: 0.8rem; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
-  /* Admin Layout Base */
-  .admin-layout { display: flex; min-height: 100vh; }
-  .admin-sidebar { 
-    width: 280px; 
-    background: white; 
-    border-right: 1px solid #E5E7EB; 
-    display: flex; 
-    flex-direction: column; 
-    position: fixed; 
-    height: 100vh; 
-    z-index: 1001; 
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+  /* ================= LAYOUT ================= */
+  /* Navbar */
+  .navbar { 
+    position: fixed; top: 0; left: 0; right: 0; height: 64px; 
+    background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border); z-index: 1000; 
+    display: flex; align-items: center; justify-content: space-between; 
+    padding: 0 24px; box-shadow: var(--shadow-sm); 
+    transition: background 0.3s;
   }
-  .admin-content { flex: 1; margin-left: 280px; padding: 32px; max-width: 1200px; padding-bottom: 60px; }
-  .admin-nav-item { 
-    padding: 16px 24px; 
-    display: flex; 
-    align-items: center; 
-    gap: 12px; 
-    color: var(--gray-dark); 
-    font-weight: 500; 
-    cursor: pointer; 
-    border-left: 4px solid transparent; 
-    user-select: none;
-  }
-  .admin-nav-item:active { background: var(--gray-light); }
-  .admin-nav-item.active { background: var(--gold-light); color: var(--gold-dark); border-left-color: var(--gold); }
+  .logo { font-family: 'Prompt', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .logo img { max-height: 36px; border-radius: 8px; object-fit: contain; }
+  .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), #2563eb); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1rem; }
   
-  /* Tables */
-  .table-responsive { 
-    overflow-x: auto; 
-    -webkit-overflow-scrolling: touch; 
-    width: 100%; 
-    padding-bottom: 10px; 
-  }
-  .table-responsive::-webkit-scrollbar { height: 6px; }
-  .table-responsive::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 8px; }
-  .table-responsive::-webkit-scrollbar-thumb { background: #ddd; border-radius: 8px; }
-  
-  table { width: 100%; border-collapse: collapse; min-width: 650px; }
-  th, td { padding: 16px; text-align: left; border-bottom: 1px solid #E5E7EB; white-space: nowrap; vertical-align: middle; }
-  th { font-size: 13px; color: var(--gray); font-weight: 600; text-transform: uppercase; background: #F9FAFB; position: sticky; top: 0; }
-  td { font-size: 14px; }
-  
-  /* Slips & Images */
-  .img-preview { width: 100%; max-height: 250px; object-fit: contain; border-radius: 16px; border: 1px dashed var(--gray); margin-top: 10px; background: #f9f9f9; }
-  .avatar-preview { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-light); margin-top: 10px; }
-  .qr-box { background: var(--gray-light); padding: 24px; border-radius: 20px; text-align: center; margin-bottom: 24px; }
-  .qr-box img { max-width: 100%; height: auto; max-height: 250px; border-radius: 12px; margin-bottom: 12px; object-fit: contain; }
-  
-  /* Utilities */
-  .balance-card { 
-    background: linear-gradient(135deg, var(--gold), var(--gold-dark)); 
-    color: white; 
-    padding: 36px 24px; 
-    border-radius: 28px; 
-    text-align: center; 
-    margin-bottom: 24px; 
-    box-shadow: 0 12px 32px rgba(212,175,55,0.4); 
-    position: relative; 
-    overflow: hidden; 
-  }
-  .balance-card::after { content: '✨'; position: absolute; right: -10px; top: -10px; font-size: 100px; opacity: 0.1; }
-  .toast { position: fixed; top: env(safe-area-inset-top, 20px); left: 50%; transform: translateX(-50%); background: var(--black); color: white; padding: 14px 28px; border-radius: 30px; font-size: 14px; font-weight: 500; z-index: 9999; display: none; box-shadow: var(--shadow-md); text-align: center; white-space: normal; line-height: 1.5; max-width: 90%; }
+  /* Ensure main content doesn't get hidden under bottom nav on mobile */
+  .main-content { margin-top: 64px; min-height: calc(100vh - 64px); padding-bottom: 20px; transition: padding-bottom 0.3s; }
 
-  /* --- MOBILE & IPAD RESPONSIVE OVERRIDES --- */
-  @media (max-width: 1400px) {
-    .desktop-only { display: none !important; }
-    .mobile-only { display: flex !important; } 
+  /* Bottom Navigation (Mobile Only) */
+  .bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--glass);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    z-index: 1100;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.07);
+  }
+  .bottom-nav-inner { display: flex; justify-content: space-around; align-items: center; height: 62px; }
+  .bottom-nav-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--text-muted); font-size: 0.7rem; gap: 3px; flex: 1; height: 100%; cursor: pointer;
+    transition: all 0.2s; border-radius: 12px; margin: 4px 2px; padding: 4px;
+  }
+  .bottom-nav-item i { font-size: 1.25rem; transition: transform 0.2s; }
+  .bottom-nav-item.active { color: var(--primary); font-weight: 600; }
+  .bottom-nav-item.active i { transform: scale(1.15); }
+  .bottom-nav-item:active { background: var(--primary-light); color: var(--primary); border-radius: 12px; }
 
+  /* Hero & Search Panel */
+  .hero-section { 
+    background: var(--hero-overlay);
+    padding: 70px 20px 100px; text-align: center; color: white; 
+    border-radius: 0 0 36px 36px;
+    position: relative; overflow: hidden;
+  }
+  .hero-section::before { 
+    content: ''; position: absolute; top: -40%; right: -20%; 
+    width: 600px; height: 600px; border-radius: 50%; 
+    background: rgba(255,255,255,0.04); pointer-events: none;
+  }
+  .hero-section::after { 
+    content: ''; position: absolute; bottom: -30%; left: -15%; 
+    width: 400px; height: 400px; border-radius: 50%; 
+    background: rgba(255,255,255,0.04); pointer-events: none;
+  }
+  .hero-section h1 { color: white; font-size: 2.4rem; margin-bottom: 10px; position: relative; z-index: 1; text-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .hero-section p { opacity: 0.92; font-size: 1.05rem; position: relative; z-index: 1; }
+  .hero-stats { display: flex; justify-content: center; gap: 32px; margin-top: 24px; position: relative; z-index: 1; flex-wrap: wrap; }
+  .hero-stat { color: rgba(255,255,255,0.95); }
+  .hero-stat-num { font-family: 'Prompt', sans-serif; font-size: 1.6rem; font-weight: 700; display: block; }
+  .hero-stat-lbl { font-size: 0.78rem; opacity: 0.8; }
+  
+  .flight-search-container { max-width: 1000px; margin: -60px auto 40px; padding: 0 20px; position: relative; z-index: 10; }
+  .flight-search-box { 
+    background: var(--bg-card); padding: 24px; border-radius: 24px; 
+    box-shadow: var(--shadow-lg); 
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); 
+    gap: 14px; align-items: end; 
+    border: 1px solid var(--border);
+  }
+  .search-divider-mobile { display: none; }
+  
+  /* Section headers */
+  .section-title { font-size: 1.5rem; font-weight: 700; position: relative; padding-left: 16px; }
+  .section-title::before { content: ''; position: absolute; left: 0; top: 10%; height: 80%; width: 4px; background: linear-gradient(to bottom, var(--primary), #2563eb); border-radius: 2px; }
+
+  /* Car Grid */
+  .car-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+  .car-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: 20px; }
+  .car-img-container { position: relative; height: 200px; border-radius: 16px 16px 0 0; overflow: hidden; background: linear-gradient(135deg, #e0f2f1, #dbeafe); }
+  .car-img-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+  .car-card:hover .car-img-container img { transform: scale(1.06); }
+  .car-status-badge { position: absolute; top: 12px; right: 12px; z-index: 2; }
+  .car-price { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+  .car-heart { position: absolute; top: 12px; left: 12px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted); transition: all 0.2s; z-index: 2; }
+  .car-heart:hover, .car-heart.liked { color: var(--danger); background: rgba(239,68,68,0.1); }
+  .car-rating { display: flex; align-items: center; gap: 4px; font-size: 0.82rem; color: var(--text-muted); }
+  .car-features-tags { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0; }
+  .car-feature-tag { font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; background: var(--primary-light); color: var(--primary); font-weight: 500; }
+
+  /* Image Gallery */
+  .gallery-thumbnails { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; flex-wrap: wrap; }
+  .gallery-thumbnails img { width: 76px; height: 56px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; opacity: 0.65; transition: 0.2s; flex-shrink: 0; }
+  .gallery-thumbnails img:hover, .gallery-thumbnails img.active { opacity: 1; border-color: var(--primary); }
+
+  /* Admin Layout */
+  .admin-layout { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { 
+    width: 260px; background: var(--bg-card); border-right: 1px solid var(--border); 
+    padding: 24px 16px; position: fixed; height: calc(100vh - 64px); 
+    overflow-y: auto; display: flex; flex-direction: column; gap: 4px; 
+    z-index: 900; top: 64px;
+  }
+  .admin-main { margin-left: 260px; padding: 30px; width: calc(100% - 260px); }
+  .menu-item { 
+    padding: 11px 14px; border-radius: 12px; font-weight: 500; 
+    color: var(--text-muted); cursor: pointer; display: flex; align-items: center; 
+    gap: 12px; transition: all 0.2s; font-size: 0.95rem;
+  }
+  .menu-item:hover { background: var(--primary-light); color: var(--primary); }
+  .menu-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+  .menu-item .menu-icon { width: 20px; text-align: center; }
+  .sidebar-section-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 8px 14px 4px; font-weight: 600; }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 992px) {
     .admin-layout { flex-direction: column; }
-    .admin-sidebar { display: none !important; } 
-    
-    .admin-content { margin-left: 0; padding: 16px; padding-bottom: 120px; max-width: 100%; }
-    
-    .admin-topbar { 
-      position: sticky; 
-      top: 0; 
-      background: rgba(255,255,255,0.95); 
-      backdrop-filter: blur(10px); 
-      -webkit-backdrop-filter: blur(10px); 
-      padding: calc(16px + env(safe-area-inset-top)) 20px 16px; 
-      margin: -16px -16px 20px -16px; 
-      z-index: 900; 
-      border-bottom: 1px solid rgba(0,0,0,0.05); 
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    
-    .grid { grid-template-columns: 1fr 1fr; gap: 16px; } 
-    @media (max-width: 600px) {
-      .grid { grid-template-columns: 1fr; } 
-    }
-    .card { padding: 16px; }
-    
-    .tx-item-history { flex-wrap: wrap; }
-    .tx-amount-col { text-align: right; min-width: 90px; }
+    .sidebar { position: static; width: 100%; height: auto; flex-direction: row; overflow-x: auto; padding: 10px 16px; top: auto; border-right: none; border-bottom: 1px solid var(--border); flex-wrap: nowrap; gap: 4px; }
+    .sidebar .sidebar-section-label { display: none; }
+    .sidebar hr { display: none; }
+    .admin-main { margin-left: 0; width: 100%; padding: 20px; }
+    .menu-item { white-space: nowrap; flex-shrink: 0; padding: 8px 12px; font-size: 0.88rem; }
   }
 
-  /* Modal */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
-  .modal { background: white; width: 100%; max-width: 400px; border-radius: 28px; padding: 28px; animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-height: 90vh; overflow-y: auto; }
-  @keyframes pop { from { transform: scale(0.85) translateY(20px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+  @media (max-width: 768px) {
+    .flight-search-box { grid-template-columns: 1fr 1fr; gap: 12px; padding: 18px; }
+    .flight-search-box .search-btn-col { grid-column: 1 / -1; }
+    .modal-content { padding: 20px; border-radius: 20px; }
+    .hero-section h1 { font-size: 1.75rem; }
+    .hero-section { padding: 60px 20px 90px; border-radius: 0 0 28px 28px; }
+    .hero-stats { gap: 20px; }
+    .desktop-only { display: none !important; }
+    .bottom-nav { display: block; }
+    .main-content { padding-bottom: 80px; }
+    .car-grid { grid-template-columns: 1fr; gap: 16px; }
+    .section-title { font-size: 1.3rem; }
+    .container { padding: 16px; }
+    .navbar { padding: 0 16px; height: 60px; }
+    .main-content { margin-top: 60px; }
+    .sidebar { padding: 8px 12px; gap: 4px; }
+  }
 
+  @media (max-width: 480px) {
+    .flight-search-box { grid-template-columns: 1fr; }
+    .hero-stat-num { font-size: 1.3rem; }
+  }
+
+  /* Table & Timeline */
+  .table-responsive { overflow-x: auto; background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; min-width: 700px; }
+  th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: rgba(0,0,0,0.02); color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: var(--primary-light); }
+  tbody tr:last-child td { border-bottom: none; }
+  
+  .timeline-grid { display: grid; grid-template-columns: 140px repeat(14, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; overflow-x: auto; min-width: 900px; }
+  .tl-cell { background: var(--bg-card); padding: 10px 5px; text-align: center; font-size: 0.75rem; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); position: relative; min-height: 40px; }
+  .tl-header { background: var(--bg-body); font-weight: bold; color: var(--text-muted); }
+  .tl-car-name { text-align: left; font-weight: bold; padding-left: 10px; color: var(--primary); font-size: 0.8rem; }
+  .tl-bar { position: absolute; top: 10%; height: 80%; background: var(--primary); border-radius: 4px; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; z-index: 10; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; box-shadow: var(--shadow-sm); cursor: pointer; }
+
+  /* Modals */
+  .modal-overlay { 
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); 
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    z-index: 2000; display: none; align-items: center; 
+    justify-content: center; padding: 16px; 
+    opacity: 0; transition: opacity 0.3s; 
+  }
+  .modal-overlay.active { display: flex; opacity: 1; }
+  .modal-content { 
+    background: var(--bg-card); border-radius: 24px; 
+    width: 100%; max-width: 480px; max-height: 92vh; 
+    overflow-y: auto; padding: 28px; 
+    transform: translateY(24px) scale(0.97); 
+    transition: transform 0.35s cubic-bezier(0.34,1.4,0.64,1); 
+    box-shadow: 0 30px 60px rgba(0,0,0,0.2); 
+    position: relative; border: 1px solid var(--border);
+  }
+  .modal-overlay.active .modal-content { transform: translateY(0) scale(1); }
+  .modal-lg { max-width: 880px; }
+  .modal-close { 
+    position: absolute; top: 18px; right: 18px; 
+    width: 32px; height: 32px; border-radius: 50%; 
+    background: var(--bg-body); display: flex; align-items: center; 
+    justify-content: center; cursor: pointer; color: var(--text-muted); 
+    transition: 0.2s; z-index: 10; border: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .modal-close:hover { background: var(--danger); color: white; border-color: var(--danger); transform: rotate(90deg); }
+  .modal-header { margin-bottom: 20px; padding-right: 40px; }
+  .modal-title { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+  .modal-subtitle { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+
+  /* Upload Area */
+  .upload-area { border: 2px dashed var(--border); border-radius: 14px; padding: 20px; text-align: center; cursor: pointer; transition: 0.2s; background: var(--bg-body); color: var(--text-muted); position: relative; }
+  .upload-area:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+  /* Toasts */
+  #toast-container { position: fixed; bottom: 90px; right: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  @media (min-width: 769px) { #toast-container { bottom: 30px; right: 28px; } }
+  .toast { 
+    background: var(--bg-card); color: var(--text-main); 
+    padding: 14px 20px; border-radius: 14px; 
+    box-shadow: 0 8px 24px rgba(0,0,0,0.14); 
+    border-left: 4px solid var(--primary); 
+    display: flex; align-items: center; gap: 12px; 
+    animation: slideUp 0.3s forwards; font-weight: 500; 
+    max-width: 340px; border: 1px solid var(--border); border-left-width: 4px;
+    pointer-events: auto; font-size: 0.92rem;
+  }
+
+  /* Receipt */
+  .receipt-box { border: 1px solid var(--border); border-radius: 14px; padding: 18px; background: var(--bg-body); margin-bottom: 16px; }
+  @media print {
+    body * { visibility: hidden; }
+    #main-modal, #main-modal * { visibility: visible; }
+    #main-modal { position: absolute; left: 0; top: 0; width: 100%; height: auto; background: white; color: black; box-shadow: none; transform: none; padding: 0; margin: 0; }
+    .modal-close, .no-print { display: none !important; }
+  }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+  .empty-state i { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; display: block; }
+  .empty-state p { font-size: 1rem; }
+
+  /* Progress bar */
+  .progress-bar-wrap { background: var(--border); border-radius: 99px; height: 8px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--primary), #2563eb); transition: width 0.5s ease; }
+
+  /* Tabs */
+  .tab-list { display: flex; gap: 4px; background: var(--bg-body); border-radius: 12px; padding: 4px; border: 1px solid var(--border); overflow-x: auto; }
+  .tab-item { padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 0.88rem; color: var(--text-muted); white-space: nowrap; transition: all 0.2s; }
+  .tab-item.active { background: var(--bg-card); color: var(--primary); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+  /* Info row */
+  .info-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row-label { color: var(--text-muted); font-size: 0.88rem; flex-shrink: 0; }
+  .info-row-value { font-weight: 500; text-align: right; word-break: break-word; }
+
+  /* Chips */
+  .chip-group { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .chip { padding: 6px 14px; border-radius: 99px; font-size: 0.82rem; font-weight: 500; border: 1.5px solid var(--border); color: var(--text-muted); cursor: pointer; transition: all 0.2s; }
+  .chip:hover, .chip.active { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+  /* Car detail features grid */
+  .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .feature-item { background: var(--bg-body); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+  .feature-item i { font-size: 1.4rem; margin-bottom: 6px; display: block; }
+  .feature-item .feature-val { font-weight: 700; font-size: 1.05rem; }
+  .feature-item .feature-name { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 </style>
 </head>
 <body>
 
-<!-- Script ตรวจสอบการเปิดไฟล์ผิดวิธี -->
-<script>
-  window.addEventListener('load', function() {
-    setTimeout(function() {
-      var loader = document.getElementById('loading');
-      if (loader && loader.style.display !== 'none') {
-        loader.innerHTML = '<div style="background:white; padding:24px; border-radius:24px; color:#333; max-width:90%; text-align:center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);"><div style="font-size:50px; margin-bottom:10px;">⚠️</div><h3 style="color:#e74c3c; margin-bottom:10px; font-family:\'Sarabun\', sans-serif;">เกิดข้อผิดพลาดในการโหลด</h3><p style="font-size:15px; color:#666; font-family:\'Sarabun\', sans-serif;">ระบบถูกบล็อก! หากคุณดับเบิลคลิกเปิดไฟล์นี้จากเครื่องโดยตรง เบราว์เซอร์จะไม่อนุญาตให้เชื่อมต่อฐานข้อมูลครับ<br><br><b style="color:var(--black);">วิธีแก้:</b> ให้อัปโหลดไฟล์นี้ขึ้นระบบเซิร์ฟเวอร์ (เช่น GitHub Pages) แล้วเข้าใช้งานผ่านลิงก์เว็บแทนครับ</p></div>';
-      }
-    }, 4000);
-  });
-</script>
-
-<!-- Toast Notification -->
-<div id="toast" class="toast"></div>
-
-<!-- Loading Overlay -->
-<div id="loading" class="modal-overlay" style="z-index: 9999; flex-direction: column; display: flex;">
-  <div style="font-size: 48px; animation: spin 1s linear infinite;">⏳</div>
-  <div style="color: white; margin-top: 16px; font-weight: 600; letter-spacing: 1px;" id="loading-text">กำลังเชื่อมต่อระบบ...</div>
-</div>
-
-<!-- PAGE: LOGIN / REGISTER -->
-<div id="page-login" class="hidden">
-  <div class="login-box">
-    <div class="login-logo" id="login-logo-container">
-      <img id="login-logo-img" src="" alt="โลโก้ร้าน" style="display:none; width: 100%; height: 100%; object-fit: cover;">
-      <span id="login-logo-fallback">✨</span>
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="logo" onclick="app.navigate('home')">
+    <div class="logo-icon" id="nav-logo-icon-wrap">
+      <img id="nav-logo-img" src="" style="display:none; max-height:32px; border-radius:6px;" alt="Logo">
+      <i class="fa-solid fa-bolt" id="nav-logo-icon"></i>
     </div>
-    <h1 class="serif" style="margin-bottom: 8px;" id="login-shop-name">พรีเมียมออมทอง</h1>
-    <p style="color: var(--gray); margin-bottom: 24px; font-size: 14px;">ระบบสะสมเงินออมเพื่อรับทองคำ</p>
+    <span id="nav-store-name" class="desktop-only">EVRENTAL PRO</span>
+  </div>
+  <div class="flex items-center gap-2">
+    <div id="nav-admin-switch" class="desktop-only"></div>
     
-    <div class="flex gap-2 mb-4" style="background: var(--gray-light); padding: 4px; border-radius: 14px;">
-      <button class="btn btn-sm" style="flex: 1; background: white; box-shadow: var(--shadow-sm); border-radius: 10px;" id="tab-login" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
-      <button class="btn btn-sm" style="flex: 1; background: transparent; color: var(--gray); border-radius: 10px;" id="tab-register" onclick="switchAuthTab('register')">สมัครสมาชิก</button>
-    </div>
-
-    <!-- Login Form -->
-    <div id="form-login">
-      <div class="form-group">
-        <label>เบอร์โทรศัพท์</label>
-        <input type="tel" id="login-phone" class="form-control" placeholder="08x-xxx-xxxx">
-      </div>
-      <div class="form-group">
-        <label>รหัสผ่าน</label>
-        <input type="password" id="login-pass" class="form-control" placeholder="••••••">
-      </div>
-      <button class="btn btn-primary" style="width: 100%; margin-top: 8px;" onclick="handleLogin()">เข้าสู่ระบบ</button>
-    </div>
-
-    <!-- Register Form -->
-    <div id="form-register" class="hidden">
-      <div class="form-group">
-        <label>ชื่อ - นามสกุล</label>
-        <input type="text" id="reg-name" class="form-control" placeholder="ชื่อ นามสกุล">
-      </div>
-      <div class="form-group">
-        <label>เบอร์โทรศัพท์</label>
-        <input type="tel" id="reg-phone" class="form-control" placeholder="08x-xxx-xxxx">
-      </div>
-      <div class="form-group">
-        <label>รหัสผ่าน</label>
-        <input type="password" id="reg-pass" class="form-control" placeholder="ตั้งรหัสผ่าน">
-      </div>
-      <div class="form-group" id="secret-code-group">
-        <label>รหัสลับ (สำหรับผู้ดูแลระบบคนแรกเท่านั้น)</label>
-        <input type="text" id="reg-secret" class="form-control" placeholder="ปล่อยว่างหากเป็นลูกค้า">
-      </div>
-      <button class="btn btn-primary" style="width: 100%; margin-top: 8px;" onclick="handleRegister()">ลงทะเบียน</button>
-    </div>
+    <button class="btn btn-ghost btn-icon no-print" onclick="app.toggleTheme()" title="เปลี่ยนธีม">
+      <i id="theme-icon" class="fa-solid fa-moon" style="font-size:1.1rem;"></i>
+    </button>
+    
+    <div id="nav-user-area" class="no-print desktop-only"></div>
   </div>
+</nav>
+
+<!-- Main Container -->
+<div id="app-root" class="main-content"></div>
+
+<!-- Mobile Bottom Navigation -->
+<div id="bottom-nav-root" class="no-print"></div>
+
+<!-- FAB -->
+<div class="fab no-print" onclick="document.querySelector('.flight-search-container')?.scrollIntoView({behavior:'smooth'})" title="ค้นหารถ">
+  <i class="fa-solid fa-search"></i>
 </div>
 
-
-<!-- PAGE: CUSTOMER APP -->
-<div id="page-customer" class="hidden">
-  <div class="app-header">
-    <div class="flex items-center gap-3">
-      <img id="cust-header-logo" src="" alt="โลโก้" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); box-shadow: var(--shadow-sm); display: none;">
-      <div id="cust-header-logo-fallback" style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); display:flex; align-items:center; justify-content:center; color:white; font-size:12px; font-weight: bold; box-shadow: var(--shadow-sm);">ร้าน</div>
-      <h3 class="serif" id="cust-header-name" style="font-size: 18px;">ร้านทองพรีเมียม</h3>
-    </div>
-    <div class="flex gap-2 items-center">
-      <button id="btn-switch-admin" class="btn btn-sm btn-primary hidden" style="border-radius: 20px; font-size: 12px; padding: 6px 14px;" onclick="switchToAdminView()">กลับหน้าแอดมิน</button>
-      <button class="btn btn-sm btn-outline" style="border-radius: 20px; font-size: 12px; padding: 6px 14px;" onclick="logout()">ออกจากระบบ</button>
-    </div>
-  </div>
-
-  <!-- Content: Home -->
-  <div class="app-container" id="cust-content-home">
-    <div class="balance-card">
-      <div style="font-size: 15px; opacity: 0.9; font-weight: 500;">ยอดเงินออมสะสมทั้งหมด</div>
-      <div class="serif" style="font-size: 44px; font-weight: 700; margin: 10px 0; letter-spacing: -1px;">฿<span id="cust-balance">0.00</span></div>
-      <div class="badge bg-gold" style="display:inline-block; padding: 6px 14px; font-size: 13px;">พร้อมแลกทอง</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>รายการล่าสุด</span>
-        <span style="font-size: 14px; color: var(--gold); font-weight: 600; cursor: pointer;" onclick="navCust('history')">ดูทั้งหมด</span>
-      </div>
-      <div id="cust-recent-tx">
-        <!-- Rendered via JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Content: Deposit -->
-  <div class="app-container hidden" id="cust-content-deposit">
-    <div class="card text-center">
-      <h3 class="serif mb-4" style="color: var(--gold-dark);">ฝากออมเงิน</h3>
-      <div class="qr-box">
-        <img id="cust-qr-img" src="" alt="QR Code" style="display:none; width: 100%;">
-        <div id="cust-qr-placeholder" style="color: var(--gray); font-size: 14px;">ไม่มีข้อมูล QR Code</div>
-        <div class="mt-4" style="text-align: left; background: white; padding: 16px; border-radius: 16px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
-          <div style="font-size: 12px; color: var(--gray);">ธนาคาร</div>
-          <div class="font-bold" id="cust-bank-name" style="font-size: 15px; margin-bottom: 8px;">-</div>
-          <div style="font-size: 12px; color: var(--gray);">ชื่อบัญชี</div>
-          <div class="font-bold" id="cust-bank-accname" style="font-size: 15px; margin-bottom: 8px;">-</div>
-          <div style="font-size: 12px; color: var(--gray);">เลขบัญชี</div>
-          <div class="font-bold serif" id="cust-bank-accno" style="font-size: 24px; color: var(--gold-dark); letter-spacing: 2px; font-family: 'Sarabun', sans-serif;">-</div>
-        </div>
-      </div>
-      
-      <div class="form-group">
-        <label>จำนวนเงินที่โอน (บาท)</label>
-        <input type="number" id="dep-amount" class="form-control" placeholder="0.00">
-      </div>
-      <div class="form-group">
-        <label>หมายเหตุ</label>
-        <input type="text" id="dep-remark" class="form-control" placeholder="เช่น ออมครั้งที่ 1">
-      </div>
-      <div class="form-group">
-        <label>แนบสลิปโอนเงิน</label>
-        <input type="file" id="dep-slip" class="form-control" accept="image/*" onchange="previewImage(this, 'dep-preview')">
-        <img id="dep-preview" class="img-preview hidden">
-      </div>
-      <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="submitDeposit()">ยืนยันการฝากออม</button>
-    </div>
-  </div>
-
-  <!-- Content: Withdraw -->
-  <div class="app-container hidden" id="cust-content-withdraw">
-    <div class="card">
-      <h3 class="serif mb-4" style="color: var(--gold-dark);">ถอนเงินออม / แลกทอง</h3>
-      <div style="background: var(--gold-light); padding: 20px; border-radius: 16px; margin-bottom: 24px; text-align: center;">
-        <div style="font-size: 14px; color: var(--gold-dark); font-weight: 500;">ยอดเงินที่ใช้ถอนได้สูงสุด</div>
-        <div class="serif" style="font-size: 32px; font-weight: 700; color: var(--gold-dark); margin-top: 4px;">฿<span id="cust-withdraw-max">0.00</span></div>
-      </div>
-      <div class="form-group">
-        <label>จำนวนเงินที่ต้องการนำไปแลก (บาท)</label>
-        <input type="number" id="wit-amount" class="form-control" placeholder="0.00">
-      </div>
-      <div class="form-group">
-        <label>หมายเหตุ</label>
-        <input type="text" id="wit-remark" class="form-control" placeholder="เช่น ต้องการทองแท่ง / มารับหน้าร้าน">
-      </div>
-      
-      <div class="form-group" style="background: #FEF3C7; padding: 20px; border-radius: 16px; margin-top: 24px; text-align:center;">
-        <label style="color: #92400E; font-size: 14px; margin-bottom: 12px; display:block;">📞 ติดต่อร้านทองเพื่อยืนยันการถอน</label>
-        <div id="cust-shop-contact-details" style="font-size: 15px; font-weight: 600; color: #92400E; line-height: 1.8; margin-bottom: 12px;"></div>
-        <div id="cust-shop-contact-btn"></div>
-      </div>
-      
-      <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="submitWithdraw()">ส่งคำขอถอนเงินออม</button>
-    </div>
-  </div>
-
-  <!-- Content: History -->
-  <div class="app-container hidden" id="cust-content-history">
-    <h3 class="serif mb-4" style="padding: 0 4px;">ประวัติการทำรายการ</h3>
-    <div class="card" style="padding: 12px 20px;">
-      <div id="cust-all-history"></div>
-    </div>
-  </div>
-
-  <!-- Content: Profile -->
-  <div class="app-container hidden" id="cust-content-profile">
-    <div class="card text-center">
-      <img id="pro-avatar-img" src="" alt="โปรไฟล์" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px; box-shadow: var(--shadow-sm); display: none;">
-      <div id="pro-avatar-fallback" style="width: 80px; height: 80px; background: var(--gray-light); border-radius: 50%; display: flex; align-items:center; justify-content:center; font-size:36px; margin: 0 auto 16px;">👤</div>
-      <h3 class="serif" id="pro-name" style="font-size: 22px;">ชื่อ นามสกุล</h3>
-      <div class="badge bg-gold mt-4" id="pro-role" style="padding: 6px 16px; font-size: 13px;">ลูกค้า</div>
-    </div>
-    <div class="card">
-      <div class="card-title">ข้อมูลส่วนตัว</div>
-      <div class="form-group">
-        <label>อัปโหลดรูปโปรไฟล์ใหม่</label>
-        <input type="file" id="edit-profile-pic" class="form-control" accept="image/*" style="padding: 10px;" onchange="previewImage(this, 'profile-preview')">
-        <img id="profile-preview" class="avatar-preview hidden">
-      </div>
-      <div class="form-group"><label>ชื่อ-นามสกุล</label><input type="text" id="edit-name" class="form-control"></div>
-      <div class="form-group"><label>เบอร์โทรศัพท์ (ใช้เข้าระบบ)</label><input type="text" id="edit-phone" class="form-control" disabled style="background: var(--gray-light); color: var(--gray);"></div>
-      <div class="form-group"><label>อีเมล (เพิ่มเติม)</label><input type="email" id="edit-email" class="form-control"></div>
-      <button class="btn btn-primary mt-4" style="width:100%" onclick="updateProfile()">บันทึกข้อมูล</button>
-    </div>
-    <div class="card">
-      <div class="card-title">เปลี่ยนรหัสผ่าน</div>
-      <div class="form-group"><label>รหัสผ่านใหม่</label><input type="password" id="edit-pass" class="form-control"></div>
-      <button class="btn btn-outline" style="width:100%" onclick="updatePassword()">อัปเดตรหัสผ่าน</button>
-    </div>
-  </div>
-
-  <!-- Bottom App Navigation -->
-  <div class="bottom-nav">
-    <div class="nav-item active" onclick="navCust('home')"><span class="nav-icon">🏠</span>หน้าแรก</div>
-    <div class="nav-item" onclick="navCust('deposit')"><span class="nav-icon">📥</span>ฝาก</div>
-    <div class="nav-item" onclick="navCust('withdraw')"><span class="nav-icon">📤</span>ถอน</div>
-    <div class="nav-item" onclick="navCust('history')"><span class="nav-icon">📋</span>ประวัติ</div>
-    <div class="nav-item" onclick="navCust('profile')"><span class="nav-icon">👤</span>โปรไฟล์</div>
-  </div>
-</div>
-
-
-<!-- PAGE: ADMIN APP -->
-<div id="admin-sidebar-backdrop" onclick="toggleAdminSidebar()"></div>
-<div id="page-admin" class="hidden admin-layout">
-  
-  <!-- Sidebar -->
-  <div class="admin-sidebar desktop-only" id="admin-sidebar">
-    <div style="padding: calc(24px + env(safe-area-inset-top)) 24px 24px; border-bottom: 1px solid #E5E7EB;">
-      <h2 class="serif" style="color: var(--gold-dark); font-size: 20px;">Admin Panel</h2>
-      <div style="font-size: 13px; color: var(--gray); margin-top: 4px;" id="admin-shop-name-sidebar">ร้านทองพรีเมียม</div>
-    </div>
-    <div style="padding: 16px 0; flex: 1; overflow-y: auto;">
-      <div class="admin-nav-item active" onclick="navAdmin('dashboard')"><span style="font-size: 20px; width: 24px;">📊</span> ภาพรวม</div>
-      <div class="admin-nav-item" onclick="navAdmin('transactions')"><span style="font-size: 20px; width: 24px;">📋</span> ธุรกรรม & อนุมัติ <span id="admin-badge-tx" class="badge bg-red hidden" style="margin-left:auto; font-size: 11px;">0</span></div>
-      <div class="admin-nav-item" onclick="navAdmin('users')"><span style="font-size: 20px; width: 24px;">👥</span> จัดการลูกค้า</div>
-      <div class="admin-nav-item" id="nav-settings" onclick="navAdmin('settings')"><span style="font-size: 20px; width: 24px;">⚙️</span> ตั้งค่าร้านค้า</div>
-      <div class="admin-nav-item" onclick="switchToCustomerView()"><span style="font-size: 20px; width: 24px;">📱</span> มุมมองลูกค้า</div>
-    </div>
-    <div style="padding: 24px calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid #E5E7EB;">
-      <button class="btn btn-outline" style="width: 100%; border-color: #E5E7EB; color: var(--gray-dark);" onclick="logout()">ออกจากระบบ</button>
-    </div>
-  </div>
-
-  <div class="admin-content" id="admin-content-area">
-    <!-- Topbar -->
-    <div class="admin-topbar mobile-only">
-      <h2 class="serif" id="admin-page-title-mobile" style="font-size: 20px; margin: 0; color: var(--gold-dark);">ภาพรวมระบบ</h2>
-      <button class="btn btn-sm btn-outline" style="border-radius: 20px; font-size: 12px; padding: 6px 14px;" onclick="logout()">ออกจากระบบ</button>
-    </div>
-
-    <!-- Title for Desktop -->
-    <div class="flex items-center gap-3 mb-4 desktop-only" style="margin-bottom: 24px;">
-      <h2 class="serif" id="admin-page-title" style="font-size: 22px;">ภาพรวมระบบ</h2>
-    </div>
-
-    <!-- Admin Dashboard -->
-    <div id="admin-sec-dashboard">
-      <div class="grid">
-        <div class="card" style="border-left: 4px solid var(--gold);">
-          <div style="font-size: 14px; color: var(--gray); font-weight: 500;">ยอดเงินออมรวมในระบบ</div>
-          <div class="serif" style="font-size: 36px; font-weight: 700; margin-top: 8px;">฿<span id="stat-total-balance">0</span></div>
-        </div>
-        <div class="card" style="border-left: 4px solid var(--black);">
-          <div style="font-size: 14px; color: var(--gray); font-weight: 500;">จำนวนสมาชิกทั้งหมด</div>
-          <div class="serif" style="font-size: 36px; font-weight: 700; margin-top: 8px;"><span id="stat-total-users">0</span> <span style="font-size: 16px; color: var(--gray); font-weight: 400; font-family: 'Sarabun', sans-serif;">คน</span></div>
-        </div>
-        <div class="card" style="border-left: 4px solid var(--red);">
-          <div style="font-size: 14px; color: var(--gray); font-weight: 500;">รายการรออนุมัติ</div>
-          <div class="serif" style="font-size: 36px; font-weight: 700; margin-top: 8px; color: var(--red);"><span id="stat-pending">0</span> <span style="font-size: 16px; color: var(--gray); font-weight: 400; font-family: 'Sarabun', sans-serif;">รายการ</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Admin Transactions -->
-    <div id="admin-sec-transactions" class="hidden">
-      <div class="card" style="padding: 0;">
-        <div class="card-title" style="padding: 20px 20px 0;">
-          รายการฝาก-ถอน
-          <button class="btn btn-sm btn-outline" style="font-size: 12px; padding: 6px 12px;" onclick="exportData('transactions')">📥 Export Excel</button>
-        </div>
-        <div class="table-responsive" style="padding: 0 20px 20px;">
-          <table id="table-tx">
-            <thead>
-              <tr><th>วันที่</th><th>ลูกค้า</th><th>ประเภท</th><th>ยอดเงิน</th><th>หมายเหตุ</th><th>สถานะ</th><th>จัดการ</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Admin Users -->
-    <div id="admin-sec-users" class="hidden">
-      <div class="card" style="padding: 0;">
-        <div class="card-title" style="padding: 20px 20px 0;">
-          รายชื่อผู้ใช้งาน
-          <button class="btn btn-sm btn-outline" style="font-size: 12px; padding: 6px 12px;" onclick="exportData('users')">📥 Export Excel</button>
-        </div>
-        <div class="table-responsive" style="padding: 0 20px 20px;">
-          <table id="table-users">
-            <thead>
-              <tr><th>โปรไฟล์</th><th>ชื่อ-นามสกุล</th><th>เบอร์โทร</th><th>สิทธิ์</th><th>ยอดสะสม</th><th>จัดการ</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Admin Settings -->
-    <div id="admin-sec-settings" class="hidden">
-      <div class="card" style="max-width: 600px;">
-        <div class="card-title">ข้อมูลร้านค้า และ บัญชีรับโอน</div>
-        
-        <div class="form-group">
-          <label>อัปโหลดรูปร้านค้า (โลโก้)</label>
-          <input type="file" class="form-control" accept="image/*" style="padding: 10px;" id="set-shop-logo" onchange="previewImage(this, 'set-logo-preview')">
-          <img id="set-logo-preview" class="avatar-preview hidden">
-        </div>
-
-        <div class="form-group"><label>ชื่อร้าน</label><input type="text" id="set-shopname" class="form-control"></div>
-        <div class="form-group"><label>เบอร์โทรติดต่อ</label><input type="text" id="set-phone" class="form-control"></div>
-        
-        <div class="form-group"><label>Line ID (ไอดีไลน์ - แสดงเฉยๆ ไม่คลิก)</label><input type="text" id="set-line-id" class="form-control" placeholder="เช่น @goldshop"></div>
-        <div class="form-group"><label>ลิงก์เพิ่มเพื่อน Line (URL - สำหรับทำปุ่มคลิก)</label><input type="text" id="set-line-link" class="form-control" placeholder="เช่น https://line.me/ti/p/..."></div>
-        
-        <h4 class="mt-6 mb-4" style="color: var(--gold-dark); border-bottom: 1px solid #eee; padding-bottom: 8px;">บัญชีธนาคารรับฝากออม</h4>
-        <div class="form-group"><label>ชื่อธนาคาร</label><input type="text" id="set-bankname" class="form-control"></div>
-        <div class="form-group"><label>ชื่อบัญชี</label><input type="text" id="set-bankaccname" class="form-control"></div>
-        <div class="form-group"><label>เลขบัญชี</label><input type="text" id="set-bankaccno" class="form-control"></div>
-        
-        <div class="form-group">
-          <label>อัปโหลดรูป QR Code รับเงิน</label>
-          <input type="file" class="form-control" accept="image/*" style="padding: 10px;" id="set-qr-code" onchange="previewImage(this, 'set-qr-preview')">
-          <img id="set-qr-preview" class="img-preview hidden">
-        </div>
-
-        <h4 class="mt-6 mb-4" style="color: var(--gold-dark); border-bottom: 1px solid #eee; padding-bottom: 8px;">Telegram Backup & Notifications</h4>
-        <div class="form-group">
-          <label>Bot Token (ล็อกอัตโนมัติ ห้ามเปลี่ยน)</label>
-          <input type="text" id="set-tg-token" class="form-control" value="8731749401:AAEmA6wiK5o4NM0CcjJnmgt_827PbyMtPYw" readonly disabled style="opacity: 0.7;">
-        </div>
-        <div class="form-group"><label>Chat ID</label><input type="text" id="set-tg-chatid" class="form-control" value="-1003963635991"></div>
-        
-        <div class="grid gap-3 mt-6">
-          <button class="btn btn-primary" style="width: 100%;" onclick="saveSettings()">💾 บันทึกตั้งค่า</button>
-          <button class="btn btn-outline" style="width: 100%;" onclick="testTelegram()">ทดสอบแจ้งเตือน</button>
-          <button class="btn btn-outline" style="width: 100%; border-color:var(--green); color:var(--green);" onclick="backupToTelegram()">Backup ข้อมูลเดี๋ยวนี้</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bottom Nav for Admin -->
-  <div class="admin-bottom-nav mobile-only">
-    <div class="nav-item active" onclick="navAdmin('dashboard')"><span class="nav-icon">📊</span>หน้าแรก</div>
-    <div class="nav-item" onclick="navAdmin('transactions')">
-      <span class="nav-icon">📋</span>ธุรกรรม
-      <span id="admin-badge-tx-mobile" class="badge bg-red hidden" style="position: absolute; top: 0; right: 0; padding: 2px 6px; font-size: 9px; transform: translate(20%, -20%);">0</span>
-    </div>
-    <div class="nav-item" onclick="navAdmin('users')"><span class="nav-icon">👥</span>ลูกค้า</div>
-    <div class="nav-item" id="nav-settings-mobile" onclick="navAdmin('settings')"><span class="nav-icon">⚙️</span>ตั้งค่า</div>
-    <div class="nav-item" onclick="switchToCustomerView()"><span class="nav-icon">📱</span>หน้าลูกค้า</div>
-  </div>
-</div>
-
-<!-- Modal: Edit Withdraw Amount -->
-<div id="modal-edit-withdraw" class="modal-overlay">
-  <div class="modal">
-    <h3 class="serif mb-4">ตรวจสอบและแก้ไขยอดถอน</h3>
-    <p style="font-size: 14px; color: var(--gray); margin-bottom: 20px;">ยอดที่ลูกค้าขอถอน: <b id="mw-req-amt" style="color: var(--black); font-size: 16px;">0</b> บาท</p>
-    <div class="form-group">
-      <label>ยอดเงินสุทธิที่อนุมัติให้หัก (บาท)</label>
-      <input type="number" id="mw-app-amt" class="form-control" style="font-size: 20px; font-weight: bold; color: var(--gold-dark);">
-    </div>
-    <div class="flex gap-2 mt-6">
-      <button class="btn btn-outline" style="flex:1" onclick="closeModal('modal-edit-withdraw')">ยกเลิก</button>
-      <button class="btn btn-success" style="flex:1" onclick="confirmApproveWithdraw()">อนุมัติยอดนี้</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: View Slip -->
-<div id="modal-view-slip" class="modal-overlay">
-  <div class="modal text-center" style="padding: 16px; background: transparent; box-shadow: none;">
-    <h3 class="serif mb-4" style="color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">หลักฐานการโอนเงิน</h3>
-    <img id="slip-image-full" src="" style="width: 100%; border-radius: 16px; margin-bottom: 16px; box-shadow: var(--shadow-md);">
-    <button class="btn btn-primary" style="width: 100%; background: white; color: var(--black);" onclick="closeModal('modal-view-slip')">ปิดรูปภาพ</button>
-  </div>
-</div>
-
+<!-- Modals & Toasts -->
+<div id="modal-root"></div>
+<div id="toast-container" class="no-print"></div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-  // System Helpers
-  const getEl = (id) => document.getElementById(id);
-  const hideEl = (id) => { const el = getEl(id); if(el) el.classList.add('hidden'); };
-  const showEl = (id) => { const el = getEl(id); if(el) el.classList.remove('hidden'); };
-  const getVal = (id) => { const el = getEl(id); return el ? el.value : ''; };
-  const setVal = (id, val) => { const el = getEl(id); if(el) el.value = val; };
-  const setText = (id, txt) => { const el = getEl(id); if(el) el.textContent = txt; };
+// --- 1. FIREBASE CONFIG ---
+const firebaseConfig = {
+  apiKey: "AIzaSyAyl0TZT5yNIWQmX3XhAnPkh7orWFLUImw",
+  authDomain: "car-rental-mic.firebaseapp.com",
+  projectId: "car-rental-mic",
+  storageBucket: "car-rental-mic.firebasestorage.app",
+  messagingSenderId: "905587457520",
+  appId: "1:905587457520:web:3216b0949fdd6ace72b135",
+  measurementId: "G-HJMYXF3PNZ"
+};
 
-  // ของคุณแบบ 100% ไม่เปลี่ยน
-  const myFirebaseConfig = {
-    apiKey: "AIzaSyD1GnYInbXZHxjX91E25ki2WP-R0a9pWTU",
-    authDomain: "gold-savings-517d2.firebaseapp.com",
-    projectId: "gold-savings-517d2",
-    storageBucket: "gold-savings-517d2.firebasestorage.app",
-    messagingSenderId: "1039204885436",
-    appId: "1:1039204885436:web:046afe73cf7c98f556c1b9",
-    measurementId: "G-H6H6GL3NW6"
-  };
-  
-  const safeParseJSON = (str, fallback) => {
-    try { return str ? JSON.parse(str) : fallback; } catch (e) { return fallback; }
-  };
-  
-  // บังคับใช้ Firebase ของคุณเสมอ ไม่ว่าจะเปิดจากที่ไหน
-  const firebaseConfig = myFirebaseConfig;
-  const appId = 'gold-savings-app';
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+const envAppId = typeof __app_id !== 'undefined' ? __app_id : 'car-rental-mic';
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  
-  // บังคับให้เขียนลง Database Root ของคุณโดยตรง เพื่อไม่ให้ติดปัญหาการซิงค์
-  const getCol = (name) => collection(db, name);
-  const getDocRef = (colName, docId) => doc(db, colName, docId);
+// --- 2. MOCK DATA & STATE ---
+const MOCK_IMAGES = [
+  "https://images.unsplash.com/photo-1560958089-b8a1929cea89?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  "https://images.unsplash.com/photo-1617788138017-80ad40651399?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  "https://images.unsplash.com/photo-1536700503339-1e4b06520771?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+];
 
-  window.appState = {
-    currentUser: null,
-    users: safeParseJSON(localStorage.getItem('cache_users'), []) || [],
-    transactions: safeParseJSON(localStorage.getItem('cache_txs'), []) || [],
-    settings: safeParseJSON(localStorage.getItem('cache_settings'), null) || {
-      shopName: 'ร้านทองพรีเมียม', phone: '', lineId: '', lineLink: '', bankName: '', bankAccName: '', bankAccNo: '', qrBase64: '', shopLogoBase64: '', 
-      tgToken: '8731749401:AAEmA6wiK5o4NM0CcjJnmgt_827PbyMtPYw', tgChatId: '-1003963635991', hasSuperAdmin: false
-    },
-  };
+const DEFAULT_STATE = {
+  theme: 'light',
+  settings: {
+    storeName: 'EVRENTAL PRO MAX',
+    logoUrl: '',
+    heroTitle: 'เช่ารถยนต์ไฟฟ้า ขับมันส์ ไร้มลพิษ',
+    heroSub: 'บริการระดับโปร เลือกรถที่ใช่ ในวันที่คุณต้องการ',
+    phone: '088-999-9999', 
+    bank: 'ธนาคารกสิกรไทย', 
+    accNo: '123-4-56789-0', 
+    accName: 'บจก. อีวีเรนทัล โปร',
+    qrUrl: '',
+    signupPts: 100
+  },
+  branches: [
+    { id: 'BKK', name: 'สนามบินสุวรรณภูมิ (BKK)' },
+    { id: 'DMK', name: 'สนามบินดอนเมือง (DMK)' },
+    { id: 'CNX', name: 'เชียงใหม่ (CNX)' },
+    { id: 'HKT', name: 'ภูเก็ต (HKT)' }
+  ],
+  carTypes: ['ทั้งหมด', 'Sedan', 'SUV', 'Sport', 'Van'],
+  users: [
+    { id: 'U001', name: 'คุณสมชาย ใจดี', phone: '0811111111', password: '123', email: 'somchai@test.com', role: 'user', tier: 'Gold', points: 450 },
+    { id: 'A001', name: 'ผู้ดูแลระบบ (Admin)', phone: '0999999999', password: 'admin', email: 'admin@ev.com', role: 'admin_master', tier: 'Admin', points: 0 }
+  ],
+  cars: [
+    { id: 1, name: "Tesla Model 3", type: "Sedan", price: 2500, range: 491, seats: 5, status: "Available", rating: 4.8, reviews: 120, images: MOCK_IMAGES, features: "Autopilot, จอ 15 นิ้ว" },
+    { id: 2, name: "Tesla Model Y", type: "SUV", price: 3200, range: 533, seats: 5, status: "Available", rating: 4.9, reviews: 85, images: [MOCK_IMAGES[1], MOCK_IMAGES[0]], features: "พื้นที่กว้าง, หลังคาแก้ว" }
+  ],
+  promotions: [
+    { code: "NEWUSER", discount: 10, type: "percent", desc: "ลด 10% สำหรับผู้ใช้ใหม่" },
+    { code: "DISCOUNT500", discount: 500, type: "amount", desc: "ลดทันที 500 บาท" }
+  ],
+  bookings: [
+    { id: "BK-1001", userId: "U001", carId: 1, pickBranch: "BKK", dropBranch: "BKK", dateFrom: "2026-05-15", dateTo: "2026-05-17", days: 3, total: 7500, status: "Completed", slipUrl: "", idCardUrl: "", licenseUrl: "", isReviewed: false, fine: 0 }
+  ]
+};
 
-  let pendingTxId = null;
-  let isListenersSetup = false;
+// --- 3. CORE APP LOGIC ---
+const app = {
+  state: JSON.parse(localStorage.getItem('ev_state_v5')) || DEFAULT_STATE,
+  currentUser: null,
+  currentView: 'home',
+  searchParams: { pick: '', drop: '', dateFrom: '', dateTo: '', type: 'ทั้งหมด' },
+  tempUploads: {}, 
+  isFirestoreInitialized: false,
 
-  window.showToast = (msg, isError = false) => {
-    const t = getEl('toast');
-    if(!t) return;
-    t.textContent = msg;
-    t.style.background = isError ? "var(--red)" : "var(--black)";
-    t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 4000);
-  };
-  
-  window.showLoading = (show) => {
-    const el = getEl('loading');
-    if(el) {
-       el.style.display = show ? 'flex' : 'none';
-       const txt = getEl('loading-text');
-       if(txt) txt.textContent = "กำลังเชื่อมต่อระบบ...";
+  saveState: async function() { 
+    localStorage.setItem('ev_state_v5', JSON.stringify(this.state)); 
+    if (this.isFirestoreInitialized) {
+      try {
+        const docRef = doc(db, 'artifacts', envAppId, 'public', 'data', 'store_data', 'main_state');
+        await setDoc(docRef, this.state);
+      } catch (e) { console.error("Error saving to Firestore", e); }
     }
-  };
-  
-  window.closeModal = (id) => {
-    const el = getEl(id);
-    if(el) el.style.display = 'none';
-  };
-  
-  window.openModal = (id) => {
-    const el = getEl(id);
-    if(el) el.style.display = 'flex';
-  };
-  
-  const genId = () => Date.now().toString(36) + Math.random().toString(36).substr(2);
+  },
 
-  window.previewImage = (input, imgId) => {
-    if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          const MAX_WIDTH = 800;
-          let width = img.width; let height = img.height;
-          if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
-          canvas.width = width; canvas.height = height;
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
-          const el = getEl(imgId);
-          if(el) {
-             el.src = dataUrl;
-             el.classList.remove('hidden');
-          }
-          input.dataset.base64 = dataUrl;
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
-  };
-
-  const safeSetDoc = async (ref, data, options = {}) => {
-    if (!auth.currentUser) return;
-    try { await setDoc(ref, data, options); } catch(e){ console.error(e); }
-  };
-
-  const safeUpdateDoc = async (ref, data) => {
-    if (!auth.currentUser) return;
-    try { await updateDoc(ref, data); } catch(e){ console.error(e); }
-  };
-
-  const initApp = async () => {
-    try {
-      const savedUserStr = localStorage.getItem('goldAppUser');
-      if (savedUserStr) {
-         window.appState.currentUser = JSON.parse(savedUserStr);
-      }
-    } catch(e) {}
-    
-    updateSettingsUI();
-    routeUser(); 
-
-    onAuthStateChanged(auth, (user) => {
-      if (user && !isListenersSetup) {
-        isListenersSetup = true;
-        setupListeners();
-      }
-    });
+  init: async function() {
+    document.documentElement.setAttribute('data-theme', this.state.theme);
+    this.updateThemeIcon();
 
     try {
-      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-        await signInWithCustomToken(auth, __initial_auth_token);
-      } else {
-        await signInAnonymously(auth);
-      }
-    } catch (e) {
-      console.warn("Offline Mode, running on local cache.");
-    }
-
-    setInterval(() => checkAndRunBackup(), 3600000);
-  };
-
-  const setupListeners = () => {
-    if(!auth.currentUser) return;
-    
-    onSnapshot(getDocRef('settings', 'global'), (doc) => {
-      if(doc.exists()) {
-        window.appState.settings = {...window.appState.settings, ...doc.data()};
-        try { localStorage.setItem('cache_settings', JSON.stringify(window.appState.settings)); } catch(e){}
-        updateSettingsUI();
-      }
-    }, (err) => console.warn("Sync paused"));
-
-    onSnapshot(getCol('appUsers'), (snap) => {
-      if (!snap.empty) {
-         window.appState.users = snap.docs.map(d => ({id: d.id, ...d.data()}));
-         try { localStorage.setItem('cache_users', JSON.stringify(window.appState.users)); } catch(e){}
-      }
+      await signInAnonymously(auth);
+      this.isFirestoreInitialized = true;
       
-      if(window.appState.currentUser) {
-        const updatedMe = window.appState.users.find(u => u.id === window.appState.currentUser.id);
-        if(updatedMe) {
-          window.appState.currentUser = updatedMe;
-          try { localStorage.setItem('goldAppUser', JSON.stringify(updatedMe)); } catch(e){}
-          updateProfileUI();
+      const docRef = doc(db, 'artifacts', envAppId, 'public', 'data', 'store_data', 'main_state');
+      onSnapshot(docRef, (snapshot) => {
+        if (snapshot.exists()) {
+          this.state = snapshot.data();
+          localStorage.setItem('ev_state_v5', JSON.stringify(this.state));
+          const uid = sessionStorage.getItem('ev_user_id');
+          if(uid) this.currentUser = this.state.users.find(u => u.id === uid);
+          if(document.getElementById('app-root').innerHTML !== '') this.render();
+        } else {
+          this.saveState();
         }
-      }
-      renderAdminUsers();
-      updateDashboardStats();
-    }, (err) => console.warn("Sync paused"));
+      }, (error) => { console.error("Firestore listen error", error); });
+    } catch(e) { console.error("Auth error", e); }
 
-    onSnapshot(getCol('transactions'), (snap) => {
-      if (!snap.empty) {
-         window.appState.transactions = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => b.date - a.date);
-         try { localStorage.setItem('cache_txs', JSON.stringify(window.appState.transactions)); } catch(e){}
-      }
-      
-      renderCustomerHistory();
-      renderAdminTransactions();
-      updateDashboardStats();
-    }, (err) => console.warn("Sync paused"));
-  };
-
-  window.switchAuthTab = (tab) => {
-    const formLogin = getEl('form-login');
-    if(formLogin) formLogin.classList.toggle('hidden', tab !== 'login');
+    const uid = sessionStorage.getItem('ev_user_id');
+    if(uid) this.currentUser = this.state.users.find(u => u.id === uid);
     
-    const formReg = getEl('form-register');
-    if(formReg) formReg.classList.toggle('hidden', tab !== 'register');
-    
-    const tabLog = getEl('tab-login');
-    if(tabLog) tabLog.style.background = tab === 'login' ? 'white' : 'transparent';
-    
-    const tabReg = getEl('tab-register');
-    if(tabReg) tabReg.style.background = tab === 'register' ? 'white' : 'transparent';
-    
-    if(tab === 'register') {
-      const secGroup = getEl('secret-code-group');
-      const s = window.appState.settings || {};
-      if(secGroup) secGroup.classList.toggle('hidden', s.hasSuperAdmin);
-    }
-  };
+    const urlParams = new URLSearchParams(window.location.search);
+    const receiptId = urlParams.get('receipt');
 
-  // Switch to Customer View
-  window.switchToCustomerView = () => {
-    hideEl('page-admin');
-    showEl('page-customer');
-    showEl('btn-switch-admin');
-    navCust('home');
-  };
-
-  // Switch to Admin View
-  window.switchToAdminView = () => {
-    hideEl('page-customer');
-    showEl('page-admin');
-    navAdmin('dashboard');
-  };
-
-  const routeUser = () => {
-    hideEl('page-login');
-    hideEl('page-customer');
-    hideEl('page-admin');
-    
-    showLoading(false);
-
-    if(!window.appState.currentUser) {
-      showEl('page-login');
-      return;
+    const today = new Date();
+    const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+    this.searchParams.dateFrom = today.toISOString().split('T')[0];
+    this.searchParams.dateTo = tomorrow.toISOString().split('T')[0];
+    if(this.state.branches.length > 0) {
+      this.searchParams.pick = this.state.branches[0].id;
+      this.searchParams.drop = this.state.branches[0].id;
     }
 
-    const role = window.appState.currentUser.role;
-    updateProfileUI();
+    this.render();
+    if(receiptId) { ui.showReceiptModal(receiptId); setTimeout(() => window.print(), 800); }
+  },
 
-    if(role === 'superadmin' || role === 'subadmin') {
-      showEl('page-admin');
-      
-      const navSet = getEl('nav-settings');
-      if(navSet) navSet.classList.toggle('hidden', role !== 'superadmin');
-      
-      const navSetMob = getEl('nav-settings-mobile');
-      if(navSetMob) navSetMob.classList.toggle('hidden', role !== 'superadmin');
-      
-      showEl('btn-switch-admin');
-      navAdmin('dashboard');
+  toggleTheme() {
+    this.state.theme = this.state.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', this.state.theme);
+    this.updateThemeIcon();
+    this.saveState();
+    if(this.currentAdminTab === 'dashboard') { setTimeout(() => { ui.renderChart(); }, 100); }
+  },
+
+  updateThemeIcon() {
+    const icon = document.getElementById('theme-icon');
+    if(icon) icon.className = this.state.theme === 'light' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+  },
+
+  navigate(view) {
+    this.currentView = view;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    this.render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+
+  isAdmin() { return this.currentUser && (this.currentUser.role === 'admin_master' || this.currentUser.role === 'admin_sub'); },
+  isMaster() { return this.currentUser && this.currentUser.role === 'admin_master'; },
+
+  render() {
+    // Navbar: store name
+    document.getElementById('nav-store-name').innerText = this.state.settings.storeName;
+    
+    // Navbar: logo
+    const logoImg = document.getElementById('nav-logo-img');
+    const logoIcon = document.getElementById('nav-logo-icon');
+    const logoWrap = document.getElementById('nav-logo-icon-wrap');
+    if(this.state.settings.logoUrl) {
+      logoImg.src = this.state.settings.logoUrl;
+      logoImg.style.display = 'block';
+      logoIcon.style.display = 'none';
+      logoWrap.style.background = 'none';
     } else {
-      showEl('page-customer');
-      hideEl('btn-switch-admin');
-      navCust('home');
-    }
-  };
-
-  window.logout = () => {
-    window.appState.currentUser = null;
-    try { localStorage.removeItem('goldAppUser'); } catch(e){}
-    routeUser();
-  };
-
-  window.handleRegister = () => {
-    const name = getVal('reg-name').trim();
-    const phone = getVal('reg-phone').trim();
-    const pass = getVal('reg-pass');
-    const secret = getVal('reg-secret').trim();
-
-    if(!name || !phone || !pass) return showToast("กรุณากรอกข้อมูลให้ครบถ้วน", true);
-    
-    let isUsed = false;
-    if(window.appState.users && window.appState.users.length > 0) {
-       for(let i=0; i<window.appState.users.length; i++) {
-          if(window.appState.users[i].phone === phone) isUsed = true;
-       }
-    }
-    if(isUsed) return showToast("เบอร์โทรนี้ถูกใช้งานแล้ว", true);
-
-    showLoading(true);
-    
-    let role = 'customer';
-    const s = window.appState.settings || {};
-    
-    if(secret === '9999' && !s.hasSuperAdmin) {
-      role = 'superadmin';
-      window.appState.settings.hasSuperAdmin = true;
-      safeSetDoc(getDocRef('settings', 'global'), { hasSuperAdmin: true }, { merge: true });
-    } else if (secret === '9999') {
-      showToast("รหัสลับถูกใช้ไปแล้ว ไม่สามารถเป็น Super Admin ได้อีก", true);
-      showLoading(false);
-      return;
+      logoImg.style.display = 'none';
+      logoIcon.style.display = 'block';
+      logoWrap.style.background = '';
     }
 
-    const docId = genId();
-    const newUser = { id: docId, phone: phone, password: pass, name: name, role: role, email: '', balance: 0, profilePicBase64: '', createdAt: Date.now() };
-    
-    safeSetDoc(getDocRef('appUsers', docId), newUser);
-    
-    window.appState.users.push(newUser);
+    // Navbar: admin switch
+    const adminSwitch = document.getElementById('nav-admin-switch');
+    if (this.isAdmin()) {
+      const isCustomer = this.currentView === 'home';
+      adminSwitch.innerHTML = `
+        <button class="btn btn-outline btn-sm font-bold" style="border-color:var(--primary); color:var(--primary);" onclick="app.navigate('${isCustomer ? 'admin_dashboard' : 'home'}')">
+          <i class="fa-solid fa-repeat"></i> ${isCustomer ? 'หน้าแอดมิน' : 'หน้าลูกค้า'}
+        </button>`;
+    } else { adminSwitch.innerHTML = ''; }
+
+    // Navbar: user area (desktop)
+    const navUser = document.getElementById('nav-user-area');
+    if(this.currentUser) {
+      const tierColors = { Silver: '#94a3b8', Gold: '#f59e0b', Platinum: '#8b5cf6', Admin: '#ef4444' };
+      const tc = tierColors[this.currentUser.tier] || '#94a3b8';
+      navUser.innerHTML = `
+        <div class="flex items-center gap-3">
+          <div style="text-align:right;">
+            <div style="font-size:0.75rem; color:var(--text-muted)"><span style="color:${tc}; font-weight:600;">● ${this.currentUser.tier}</span> · ${utils.formatMoney(this.currentUser.points)} Pts</div>
+            <div class="font-bold" style="font-size:0.9rem">${this.currentUser.name}</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="logic.logout()">
+            <i class="fa-solid fa-sign-out-alt"></i> ออกจากระบบ
+          </button>
+        </div>`;
+    } else {
+      navUser.innerHTML = `<button class="btn btn-primary btn-sm" onclick="ui.showLoginModal()"><i class="fa-solid fa-user"></i> เข้าสู่ระบบ</button>`;
+    }
+
+    // Main content
+    const root = document.getElementById('app-root');
+    if(this.isAdmin() && this.currentView !== 'home') {
+      root.innerHTML = views.adminLayout();
+      if(!this.currentAdminTab) this.currentAdminTab = 'dashboard';
+      this.renderAdminTab(this.currentAdminTab);
+    } else {
+      root.innerHTML = views.customerHome();
+      this.renderCarGrid();
+    }
+
+    document.getElementById('bottom-nav-root').innerHTML = views.bottomNav();
+  },
+
+  renderAdminTab(tabId) {
+    if (tabId === 'admins' && !this.isMaster()) return;
+    this.currentAdminTab = tabId;
+    document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+    const activeEl = document.getElementById(`menu-${tabId}`);
+    if(activeEl) activeEl.classList.add('active');
+    const content = document.getElementById('admin-content');
+    if(content) content.innerHTML = views.adminTabs[tabId]();
+    if(tabId === 'dashboard') { ui.renderChart(); ui.renderTimeline(); }
+    document.getElementById('bottom-nav-root').innerHTML = views.bottomNav();
+  }
+};
+
+// --- 4. UTILITIES ---
+const utils = {
+  formatMoney: (num) => new Intl.NumberFormat('th-TH').format(num),
+  formatDate: (dateStr) => {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('th-TH', { year:'numeric', month:'short', day:'numeric' });
+  },
+  showToast: (msg, type = 'info') => {
+    const icons = { 
+      success: 'fa-check-circle', error: 'fa-times-circle', 
+      warning: 'fa-exclamation-triangle', info: 'fa-info-circle' 
+    };
+    const colors = { success: 'var(--success)', error: 'var(--danger)', warning: 'var(--warning)', info: 'var(--info)' };
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.style.borderLeftColor = colors[type];
+    toast.innerHTML = `<i class="fa-solid ${icons[type]}" style="color:${colors[type]}; font-size:1.1rem; flex-shrink:0;"></i> <span>${msg}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => { 
+      toast.style.animation = 'slideUp 0.3s reverse forwards'; 
+      setTimeout(() => toast.remove(), 300); 
+    }, 3200);
+  },
+  calcDays: (d1, d2) => {
+    const timeDiff = new Date(d2).getTime() - new Date(d1).getTime();
+    return Math.max(1, Math.ceil(timeDiff / (1000 * 3600 * 24)));
+  },
+  isCarAvailable: (carId, dFrom, dTo) => {
+    const checkStart = new Date(dFrom); const checkEnd = new Date(dTo);
+    return !app.state.bookings.some(b => {
+      if(b.carId !== carId || b.status === 'Cancelled' || b.status === 'Completed') return false;
+      const bStart = new Date(b.dateFrom); const bEnd = new Date(b.dateTo);
+      return (checkStart <= bEnd && checkEnd >= bStart); 
+    });
+  },
+  compressImage: (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 800;
+        let scaleSize = 1;
+        if(img.width > MAX_WIDTH) scaleSize = MAX_WIDTH / img.width;
+        canvas.width = img.width * scaleSize;
+        canvas.height = img.height * scaleSize;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.7)); 
+      };
+      img.onerror = (e) => reject(e);
+    };
+    reader.onerror = (e) => reject(e);
+  }),
+  copyToClipboard: (text) => {
+    const el = document.createElement('textarea');
+    el.value = text;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    utils.showToast('คัดลอกลิงก์สำเร็จ', 'success');
+  },
+  getBookingStatusDisplay: (b) => {
+    if(b.status === 'Cancelled') return { text: 'ยกเลิก', class: 'danger' };
+    if(b.status === 'Completed') return { text: 'คืนรถแล้ว', class: 'info' };
+    if(b.status === 'Pending') return { text: 'รอตรวจสอบ', class: 'warning' };
+    const today = new Date(); today.setHours(0,0,0,0);
+    const returnDate = new Date(b.dateTo); returnDate.setHours(0,0,0,0);
+    const diffDays = Math.ceil((returnDate - today) / (1000 * 60 * 60 * 24));
+    if(b.status === 'Active') {
+      if(diffDays < 0) return { text: 'เลยกำหนด (Overdue)', class: 'danger' };
+      if(diffDays === 1) return { text: 'แจ้งเตือน: พรุ่งนี้คืนรถ', class: 'purple' };
+      return { text: 'กำลังใช้งาน', class: 'success' };
+    }
+    if(b.status === 'Confirmed') {
+      if(diffDays < 0) return { text: 'ลูกค้าไม่มารับรถ', class: 'danger' };
+      return { text: 'อนุมัติ (รอรับรถ)', class: 'success' };
+    }
+    return { text: b.status, class: 'secondary' };
+  },
+  sendTelegramNotification: async (booking, car, user) => {
+    const botToken = '8945655803:AAHI9QB4v9TRS1Z4OYUHrTFcBJdEkwbugig';
+    const chatId = '-1005029081020';
+    const pickBranchName = app.state.branches.find(b => b.id === booking.pickBranch)?.name || booking.pickBranch;
+    const dropBranchName = app.state.branches.find(b => b.id === booking.dropBranch)?.name || booking.dropBranch;
+    const message = `🔔 <b>มีรายการจองรถใหม่เข้าสู่ระบบ!</b>\n\n` +
+                    `📝 <b>รหัสจอง:</b> ${booking.id}\n` +
+                    `👤 <b>ลูกค้า:</b> ${user.name} (${user.phone})\n` +
+                    `🚗 <b>รถที่จอง:</b> ${car.name}\n` +
+                    `📅 <b>วันที่เช่า:</b> ${utils.formatDate(booking.dateFrom)} ถึง ${utils.formatDate(booking.dateTo)} (${booking.days} วัน)\n` +
+                    `💰 <b>ยอดชำระ:</b> ฿${utils.formatMoney(booking.total)}\n` +
+                    `📍 <b>รับรถ:</b> ${pickBranchName}\n` +
+                    `📍 <b>คืนรถ:</b> ${dropBranchName}\n\n` +
+                    `<i>โปรดเข้าสู่ระบบหลังบ้านเพื่อตรวจสอบสลิปและอนุมัติ</i>`;
     try {
-       localStorage.setItem('cache_users', JSON.stringify(window.appState.users));
-       localStorage.setItem('goldAppUser', JSON.stringify(newUser));
-    } catch(e){}
-    window.appState.currentUser = newUser;
-    
-    showToast("สมัครสมาชิกสำเร็จ!");
-    routeUser();
-    setTimeout(() => { showLoading(false); }, 200);
-  };
+      await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: 'HTML' })
+      });
+    } catch (error) { console.error("Telegram Error:", error); }
+  }
+};
 
-  window.handleLogin = () => {
-    const phone = getVal('login-phone').trim();
-    const pass = getVal('login-pass');
-    
-    let user = null;
-    if(window.appState.users && window.appState.users.length > 0) {
-       for(let i=0; i<window.appState.users.length; i++) {
-          if(window.appState.users[i].phone === phone && window.appState.users[i].password === pass) {
-             user = window.appState.users[i];
-             break;
+// --- 5. VIEWS ---
+const views = {
+  bottomNav: () => {
+    const isCustomerMode = app.currentView === 'home' || !app.isAdmin();
+    if (isCustomerMode) {
+      return `
+      <div class="bottom-nav">
+        <div class="bottom-nav-inner">
+          <div class="bottom-nav-item active" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+            <i class="fa-solid fa-home"></i>หน้าแรก
+          </div>
+          <div class="bottom-nav-item" onclick="document.querySelector('.flight-search-container')?.scrollIntoView({behavior:'smooth'})">
+            <i class="fa-solid fa-search"></i>ค้นหา
+          </div>
+          <div class="bottom-nav-item" onclick="${app.currentUser ? 'ui.showMyBookings()' : 'ui.showLoginModal()'}">
+            <i class="fa-solid fa-history"></i>ประวัติ
+          </div>
+          ${app.isAdmin() 
+            ? `<div class="bottom-nav-item" style="color:var(--primary);" onclick="app.navigate('admin_dashboard')"><i class="fa-solid fa-repeat"></i>แอดมิน</div>`
+            : `<div class="bottom-nav-item" onclick="${app.currentUser ? 'logic.logout()' : 'ui.showLoginModal()'}">
+                <i class="fa-solid ${app.currentUser ? 'fa-sign-out-alt' : 'fa-user'}"></i>${app.currentUser ? 'ออกระบบ' : 'เข้าระบบ'}
+               </div>`
           }
-       }
-    }
-    
-    if(user) {
-      window.appState.currentUser = user;
-      try { localStorage.setItem('goldAppUser', JSON.stringify(user)); } catch(e){}
-      showToast("เข้าสู่ระบบสำเร็จ");
-      routeUser();
+        </div>
+      </div>`;
     } else {
-      showToast("เบอร์โทรหรือรหัสผ่านไม่ถูกต้อง", true);
+      return `
+      <div class="bottom-nav">
+        <div class="bottom-nav-inner">
+          <div class="bottom-nav-item ${app.currentAdminTab === 'dashboard' ? 'active' : ''}" onclick="app.renderAdminTab('dashboard')">
+            <i class="fa-solid fa-chart-pie"></i>ภาพรวม
+          </div>
+          <div class="bottom-nav-item ${app.currentAdminTab === 'bookings' ? 'active' : ''}" onclick="app.renderAdminTab('bookings')">
+            <i class="fa-solid fa-list-check"></i>จอง
+          </div>
+          <div class="bottom-nav-item ${app.currentAdminTab === 'cars' ? 'active' : ''}" onclick="app.renderAdminTab('cars')">
+            <i class="fa-solid fa-car"></i>รถยนต์
+          </div>
+          <div class="bottom-nav-item ${app.currentAdminTab === 'settings' ? 'active' : ''}" onclick="app.renderAdminTab('settings')">
+            <i class="fa-solid fa-cog"></i>ตั้งค่า
+          </div>
+          <div class="bottom-nav-item" style="color:var(--primary);" onclick="app.navigate('home')">
+            <i class="fa-solid fa-repeat"></i>ร้านค้า
+          </div>
+        </div>
+      </div>`;
     }
-  };
+  },
 
-  const updateProfileUI = () => {
-    const u = window.appState.currentUser;
-    if(!u) return;
-    
-    const bal = u.balance || 0;
-    setText('pro-name', u.name);
-    setVal('edit-name', u.name);
-    setVal('edit-phone', u.phone);
-    setVal('edit-email', u.email || '');
-    
-    let rText = u.role === 'superadmin' ? 'ผู้ดูแลระบบหลัก' : (u.role === 'subadmin' ? 'ผู้ช่วยผู้ดูแล' : 'ลูกค้า');
-    setText('pro-role', rText);
-    setText('cust-balance', bal.toLocaleString());
-    setText('cust-withdraw-max', bal.toLocaleString());
+  flightSearchPanel: () => {
+    const bOpts = app.state.branches.map(b => `<option value="${b.id}" ${app.searchParams.pick===b.id?'selected':''}>${b.name}</option>`).join('');
+    const bOptsDrop = app.state.branches.map(b => `<option value="${b.id}" ${app.searchParams.drop===b.id?'selected':''}>${b.name}</option>`).join('');
+    const tOpts = app.state.carTypes.map(t => `<option value="${t}" ${app.searchParams.type===t?'selected':''}>${t}</option>`).join('');
+    return `
+      <div class="flight-search-box">
+        <div class="input-group mb-0">
+          <label><i class="fa-solid fa-location-dot text-primary"></i> รับรถที่</label>
+          <select id="s-pick" class="input-control" onchange="app.searchParams.pick=this.value">${bOpts}</select>
+        </div>
+        <div class="input-group mb-0">
+          <label><i class="fa-solid fa-map-pin text-warning"></i> คืนรถที่</label>
+          <select id="s-drop" class="input-control" onchange="app.searchParams.drop=this.value">${bOptsDrop}</select>
+        </div>
+        <div class="input-group mb-0">
+          <label><i class="fa-regular fa-calendar text-primary"></i> วันรับรถ</label>
+          <input type="date" id="s-dfrom" class="input-control" value="${app.searchParams.dateFrom}" onchange="app.searchParams.dateFrom=this.value">
+        </div>
+        <div class="input-group mb-0">
+          <label><i class="fa-regular fa-calendar-check text-primary"></i> วันคืนรถ</label>
+          <input type="date" id="s-dto" class="input-control" value="${app.searchParams.dateTo}" onchange="app.searchParams.dateTo=this.value">
+        </div>
+        <div class="input-group mb-0">
+          <label><i class="fa-solid fa-car text-primary"></i> ประเภทรถ</label>
+          <select id="s-type" class="input-control" onchange="app.searchParams.type=this.value">${tOpts}</select>
+        </div>
+        <div class="input-group mb-0 search-btn-col">
+          <label style="opacity:0; pointer-events:none;">ค้นหา</label>
+          <button class="btn btn-primary w-full" style="height:48px;" onclick="app.renderCarGrid()">
+            <i class="fa-solid fa-search"></i> ค้นหารถ
+          </button>
+        </div>
+      </div>`;
+  },
 
-    if(u.profilePicBase64) {
-      const img1 = getEl('pro-avatar-img');
-      if(img1) { img1.src = u.profilePicBase64; img1.style.display = 'block'; }
+  customerHome: () => `
+    <div class="hero-section">
+      <h1 class="animate-fade">${app.state.settings.heroTitle}</h1>
+      <p class="animate-fade" style="animation-delay:0.1s;">${app.state.settings.heroSub}</p>
+      <div class="hero-stats animate-fade" style="animation-delay:0.2s;">
+        <div class="hero-stat">
+          <span class="hero-stat-num">${app.state.cars.length}</span>
+          <span class="hero-stat-lbl">รถในระบบ</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">${app.state.branches.length}</span>
+          <span class="hero-stat-lbl">สาขา</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">${app.state.bookings.filter(b=>b.status!=='Cancelled').length}+</span>
+          <span class="hero-stat-lbl">การเช่าแล้ว</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">24/7</span>
+          <span class="hero-stat-lbl">บริการตลอดเวลา</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="flight-search-container">
+      ${views.flightSearchPanel()}
+    </div>
+
+    <div class="container" style="padding-bottom: 40px;">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="section-title">รถพร้อมให้บริการ</h2>
+        ${app.currentUser && !app.isAdmin() ? `<button class="btn btn-outline btn-sm desktop-only" onclick="ui.showMyBookings()"><i class="fa-solid fa-history"></i> ประวัติการจอง</button>` : ''}
+      </div>
       
-      const imgFallback = getEl('pro-avatar-fallback');
-      if(imgFallback) imgFallback.style.display = 'none';
+      <!-- Type filter chips -->
+      <div class="chip-group mb-4">
+        ${app.state.carTypes.map(t => `<div class="chip ${app.searchParams.type===t?'active':''}" onclick="app.searchParams.type='${t}'; app.renderCarGrid(); document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); this.classList.add('active')">${t}</div>`).join('')}
+      </div>
       
-      const imgPrev = getEl('profile-preview');
-      if(imgPrev) { imgPrev.src = u.profilePicBase64; imgPrev.classList.remove('hidden'); }
-    }
-  };
+      <div id="car-grid-container" class="car-grid"></div>
+    </div>
+  `,
 
-  window.updateProfile = () => {
-    const name = getVal('edit-name');
-    const email = getVal('edit-email');
-    const picInput = getEl('edit-profile-pic');
-    
-    showLoading(true);
-    
-    let updateData = { name: name, email: email };
-    if(picInput && picInput.dataset && picInput.dataset.base64) {
-      updateData.profilePicBase64 = picInput.dataset.base64;
-      window.appState.currentUser.profilePicBase64 = picInput.dataset.base64;
-    }
-    
-    window.appState.currentUser.name = name;
-    window.appState.currentUser.email = email;
-    safeUpdateDoc(getDocRef('appUsers', window.appState.currentUser.id), updateData);
-    
-    showToast("บันทึกโปรไฟล์สำเร็จ");
-    updateProfileUI();
-    setTimeout(() => { showLoading(false); }, 200);
-  };
+  adminLayout: () => `
+    <div class="admin-layout">
+      <div class="sidebar">
+        <div class="sidebar-section-label">เมนูหลัก</div>
+        <div id="menu-dashboard" class="menu-item" onclick="app.renderAdminTab('dashboard')">
+          <span class="menu-icon"><i class="fa-solid fa-chart-pie"></i></span> ภาพรวม (Dashboard)
+        </div>
+        <div id="menu-bookings" class="menu-item" onclick="app.renderAdminTab('bookings')">
+          <span class="menu-icon"><i class="fa-solid fa-list-check"></i></span> จัดการการจอง
+        </div>
+        <div id="menu-cars" class="menu-item" onclick="app.renderAdminTab('cars')">
+          <span class="menu-icon"><i class="fa-solid fa-car"></i></span> จัดการรถ (Fleet)
+        </div>
+        <div id="menu-crm" class="menu-item" onclick="app.renderAdminTab('crm')">
+          <span class="menu-icon"><i class="fa-solid fa-users"></i></span> จัดการลูกค้า (CRM)
+        </div>
+        <hr style="border:none; border-top:1px solid var(--border); margin: 8px 0;">
+        <div class="sidebar-section-label">การตั้งค่า</div>
+        <div id="menu-settings" class="menu-item" onclick="app.renderAdminTab('settings')">
+          <span class="menu-icon"><i class="fa-solid fa-cog"></i></span> ตั้งค่าร้านค้า
+        </div>
+        ${app.isMaster() ? `
+          <div id="menu-admins" class="menu-item" style="color:var(--warning);" onclick="app.renderAdminTab('admins')">
+            <span class="menu-icon"><i class="fa-solid fa-user-shield"></i></span> จัดการแอดมิน
+          </div>` : ''}
+      </div>
+      <div class="admin-main animate-fade" id="admin-content"></div>
+    </div>
+  `,
 
-  window.updatePassword = () => {
-    const pass = getVal('edit-pass');
-    if(!pass) return showToast("กรุณากรอกรหัสผ่านใหม่", true);
-    
-    showLoading(true);
-    window.appState.currentUser.password = pass;
-    safeUpdateDoc(getDocRef('appUsers', window.appState.currentUser.id), { password: pass });
-    
-    showToast("เปลี่ยนรหัสผ่านสำเร็จ");
-    setVal('edit-pass', '');
-    setTimeout(() => { showLoading(false); }, 200);
-  };
-
-  window.navCust = (tab) => {
-    document.querySelectorAll('#page-customer .app-container').forEach(e => e.classList.add('hidden'));
-    document.querySelectorAll('#page-customer .bottom-nav .nav-item').forEach(e => e.classList.remove('active'));
-    
-    showEl(`cust-content-${tab}`);
-    const navItem = document.querySelector(`#page-customer .bottom-nav .nav-item[onclick="navCust('${tab}')"]`);
-    if(navItem) navItem.classList.add('active');
-    window.scrollTo(0, 0); 
-  };
-
-  window.submitDeposit = () => {
-    const amtEl = getEl('dep-amount');
-    const amount = amtEl ? parseFloat(amtEl.value) : 0;
-    const remark = getVal('dep-remark');
-    const slipInput = getEl('dep-slip');
-    const slipBase64 = (slipInput && slipInput.dataset) ? slipInput.dataset.base64 : '';
-
-    if(!amount || amount <= 0) return showToast("กรุณาระบุยอดเงินที่ถูกต้อง", true);
-    if(!slipBase64) return showToast("กรุณาแนบสลิปโอนเงิน", true);
-
-    showLoading(true);
-
-    const tx = {
-      id: genId(), 
-      userId: window.appState.currentUser ? window.appState.currentUser.id : '', 
-      userName: window.appState.currentUser ? window.appState.currentUser.name : '',
-      type: 'deposit', 
-      amount: amount, 
-      remark: remark, 
-      slipBase64: slipBase64, 
-      status: 'pending', 
-      date: Date.now()
-    };
-    
-    safeSetDoc(getDocRef('transactions', tx.id), tx);
-    window.appState.transactions.unshift(tx);
-    try { localStorage.setItem('cache_txs', JSON.stringify(window.appState.transactions)); } catch(e){}
-    
-    sendTgMsg(`📥 <b>แจ้งเตือนฝากออม</b>\nจาก: ${tx.userName}\nยอดเงิน: ฿${amount.toLocaleString()}\nสถานะ: รอตรวจสอบ`);
-    
-    setVal('dep-amount', '');
-    setVal('dep-remark', '');
-    const prev = getEl('dep-preview');
-    if(prev) prev.classList.add('hidden');
-    if(slipInput) { slipInput.value = ''; slipInput.dataset.base64 = ''; }
-    
-    showToast("ส่งคำขอฝากออมสำเร็จ รอตรวจสอบ");
-    renderCustomerHistory();
-    navCust('history');
-    setTimeout(() => { showLoading(false); }, 200);
-  };
-
-  window.submitWithdraw = () => {
-    const amtEl = getEl('wit-amount');
-    const amount = amtEl ? parseFloat(amtEl.value) : 0;
-    const remark = getVal('wit-remark');
-    const max = (window.appState.currentUser && window.appState.currentUser.balance) ? window.appState.currentUser.balance : 0;
-
-    if(!amount || amount <= 0) return showToast("กรุณาระบุยอดเงินที่ถูกต้อง", true);
-    if(amount > max) return showToast("ยอดเงินออมไม่เพียงพอ", true);
-
-    showLoading(true);
-
-    const tx = {
-      id: genId(), 
-      userId: window.appState.currentUser ? window.appState.currentUser.id : '', 
-      userName: window.appState.currentUser ? window.appState.currentUser.name : '',
-      type: 'withdraw', 
-      amount: amount, 
-      remark: remark, 
-      status: 'pending', 
-      date: Date.now()
-    };
-    
-    safeSetDoc(getDocRef('transactions', tx.id), tx);
-    window.appState.transactions.unshift(tx);
-    try { localStorage.setItem('cache_txs', JSON.stringify(window.appState.transactions)); } catch(e){}
-    
-    sendTgMsg(`📤 <b>แจ้งเตือนขอถอนเงิน/แลกทอง</b>\nจาก: ${tx.userName}\nยอดเงิน: ฿${amount.toLocaleString()}\nหมายเหตุ: ${remark}\nสถานะ: รอตรวจสอบ`);
-    
-    setVal('wit-amount', '');
-    setVal('wit-remark', '');
-    
-    showToast("ส่งคำขอถอนสำเร็จ รอร้านยืนยัน");
-    renderCustomerHistory();
-    navCust('history');
-    setTimeout(() => { showLoading(false); }, 200);
-  };
-
-  const renderCustomerHistory = () => {
-    let txs = [];
-    const myId = window.appState.currentUser ? window.appState.currentUser.id : null;
-    
-    if(window.appState.transactions) {
-       for(let i=0; i<window.appState.transactions.length; i++) {
-          if(window.appState.transactions[i].userId === myId) txs.push(window.appState.transactions[i]);
-       }
-    }
-
-    const renderList = (containerId, limit = 0) => {
-      const el = getEl(containerId);
-      if(!el) return;
-      el.innerHTML = '';
-      
-      let list = txs;
-      if(limit > 0 && txs.length > limit) {
-         list = txs.slice(0, limit);
-      }
-      
-      if(list.length === 0) { el.innerHTML = '<div style="text-align:center; padding:20px; color:gray;">ยังไม่มีรายการธุรกรรม</div>'; return; }
-
-      list.forEach(t => {
-        let icon = t.type==='deposit' ? '📥' : '📤';
-        let color = t.type==='deposit' ? 'var(--green)' : 'var(--red)';
-        let statusBadge = t.status==='approved' ? '<span class="badge bg-green">สำเร็จ</span>' : (t.status==='rejected' ? '<span class="badge bg-red">ถูกปฏิเสธ</span>' : '<span class="badge bg-yellow">รออนุมัติ</span>');
-        let d = new Date(t.date).toLocaleString('th-TH');
-        
-        let amt = t.amount ? t.amount : 0;
-        
-        el.innerHTML += `
-          <div class="flex justify-between items-center tx-item-history" style="padding: 14px 0; border-bottom: 1px solid #eee;">
-            <div class="flex items-center gap-3">
-              <div style="font-size: 20px; background:var(--gray-light); padding:12px; border-radius:14px; flex-shrink:0;">${icon}</div>
-              <div style="min-width: 0;">
-                <div style="font-weight:600; font-size:15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${t.type==='deposit' ? 'ฝากออม' : 'ถอนแลกทอง'}</div>
-                <div style="font-size:12px; color:var(--gray);">${d}</div>
-              </div>
+  adminTabs: {
+    dashboard: () => {
+      const activeBks = app.state.bookings.filter(b => b.status === 'Confirmed' || b.status === 'Active').length;
+      const pendBks = app.state.bookings.filter(b => b.status === 'Pending').length;
+      const income = app.state.bookings.filter(b => b.status !== 'Cancelled').reduce((sum, b) => sum + b.total, 0);
+      const completedBks = app.state.bookings.filter(b => b.status === 'Completed').length;
+      return `
+        <h2 class="mb-4">สรุปภาพรวมระบบ</h2>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px;">
+          <div class="card flex items-center gap-4">
+            <div class="stat-icon" style="background:rgba(16,185,129,0.1); color:var(--success);">
+              <i class="fa-solid fa-wallet"></i>
             </div>
-            <div class="tx-amount-col">
-              <div style="font-weight:700; color:${color}; font-size:15px;">฿${amt.toLocaleString()}</div>
-              <div style="margin-top:4px;">${statusBadge}</div>
+            <div>
+              <div class="stat-label">รายได้สะสม</div>
+              <div class="stat-value text-success">฿${utils.formatMoney(income)}</div>
             </div>
           </div>
-        `;
-      });
-    };
-    renderList('cust-recent-tx', 3);
-    renderList('cust-all-history', 0);
-  };
+          <div class="card flex items-center gap-4">
+            <div class="stat-icon" style="background:rgba(59,130,246,0.1); color:var(--info);">
+              <i class="fa-solid fa-car-side"></i>
+            </div>
+            <div>
+              <div class="stat-label">การจองที่ยืนยันแล้ว</div>
+              <div class="stat-value text-info">${activeBks} <span style="font-size:1rem;">รายการ</span></div>
+            </div>
+          </div>
+          <div class="card flex items-center gap-4">
+            <div class="stat-icon" style="background:rgba(245,158,11,0.1); color:var(--warning);">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <div>
+              <div class="stat-label">รอตรวจสอบสลิป</div>
+              <div class="stat-value text-warning">${pendBks} <span style="font-size:1rem;">รายการ</span></div>
+            </div>
+          </div>
+          <div class="card flex items-center gap-4">
+            <div class="stat-icon" style="background:rgba(139,92,246,0.1); color:var(--purple);">
+              <i class="fa-solid fa-check-double"></i>
+            </div>
+            <div>
+              <div class="stat-label">คืนรถแล้วทั้งหมด</div>
+              <div class="stat-value" style="color:var(--purple);">${completedBks} <span style="font-size:1rem;">ครั้ง</span></div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card mt-4">
+          <h3 class="mb-4"><i class="fa-solid fa-calendar-alt text-primary"></i> ตารางคิวการจอง (14 วันข้างหน้า)</h3>
+          <div id="timeline-container" class="table-responsive p-0" style="border:none; background:transparent;"></div>
+        </div>
 
-  window.navAdmin = (sec) => {
-    document.querySelectorAll('#admin-content-area > div').forEach(e => {
-       if(e.id !== 'admin-page-title' && e.id.indexOf('title') === -1 && !e.classList.contains('admin-topbar')) e.classList.add('hidden');
-    });
-    
-    document.querySelectorAll('.admin-nav-item, .admin-bottom-nav .nav-item').forEach(e => e.classList.remove('active'));
-    
-    showEl(`admin-sec-${sec}`);
-    
-    const elDesktop = document.querySelector(`.admin-sidebar .admin-nav-item[onclick="navAdmin('${sec}')"]`);
-    if(elDesktop) elDesktop.classList.add('active');
-
-    const elMobile = document.querySelector(`.admin-bottom-nav .nav-item[onclick="navAdmin('${sec}')"]`);
-    if(elMobile) elMobile.classList.add('active');
-    
-    const titles = { dashboard: 'ภาพรวมระบบ', transactions: 'รายการธุรกรรม', users: 'จัดการผู้ใช้งาน', settings: 'ตั้งค่าร้านค้า' };
-    const titleText = titles[sec] || sec;
-    setText('admin-page-title', titleText);
-    setText('admin-page-title-mobile', titleText);
-    
-    window.scrollTo(0, 0);
-  };
-
-  window.toggleAdminSidebar = () => {};
-
-  const updateDashboardStats = () => {
-    let bal = 0;
-    let usersCount = 0;
-    
-    if(window.appState.users) {
-       for(let i=0; i<window.appState.users.length; i++) {
-          bal += (window.appState.users[i].balance || 0);
-          if(window.appState.users[i].role !== 'superadmin') usersCount++;
-       }
-    }
-    
-    let pending = 0;
-    if(window.appState.transactions) {
-       for(let i=0; i<window.appState.transactions.length; i++) {
-          if(window.appState.transactions[i].status === 'pending') pending++;
-       }
-    }
-    
-    setText('stat-total-balance', bal.toLocaleString());
-    setText('stat-total-users', usersCount);
-    setText('stat-pending', pending);
-    
-    const badgeDesktop = getEl('admin-badge-tx');
-    if(badgeDesktop) {
-        badgeDesktop.textContent = pending;
-        badgeDesktop.classList.toggle('hidden', pending === 0);
-    }
-    const badgeMobile = getEl('admin-badge-tx-mobile');
-    if(badgeMobile) {
-        badgeMobile.textContent = pending;
-        badgeMobile.classList.toggle('hidden', pending === 0);
-    }
-  };
-
-  const renderAdminTransactions = () => {
-    const tbody = document.querySelector('#table-tx tbody');
-    if(!tbody) return;
-    tbody.innerHTML = '';
-
-    if(!window.appState.transactions) return;
-
-    window.appState.transactions.forEach(t => {
-      let tr = document.createElement('tr');
-      let statusStr = t.status==='approved' ? '<span class="badge bg-green">สำเร็จ</span>' : (t.status==='rejected' ? '<span class="badge bg-red">ปฏิเสธ</span>' : '<span class="badge bg-yellow">รอตรวจสอบ</span>');
-      let d = new Date(t.date).toLocaleString('th-TH');
-      let slipBtn = t.slipBase64 ? `<button class="btn btn-sm btn-outline" style="padding:6px 10px; font-size:12px;" onclick="viewSlip('${t.id}')">รูปสลิป</button>` : '-';
-      
-      let actionBtns = '-';
-      let amt = t.amount ? t.amount : 0;
-      let rm = t.remark ? t.remark : '-';
-
-      if(t.status === 'pending') {
-        if(t.type === 'deposit') {
-          actionBtns = `<button class="btn btn-sm btn-success" onclick="approveTx('${t.id}')">✓ อนุมัติ</button> <button class="btn btn-sm btn-danger" onclick="rejectTx('${t.id}')">✗ ปฏิเสธ</button>`;
-        } else {
-          actionBtns = `<button class="btn btn-sm btn-success" onclick="openEditWithdraw('${t.id}', ${amt})">พิจารณาถอน</button> <button class="btn btn-sm btn-danger" onclick="rejectTx('${t.id}')">ปฏิเสธ</button>`;
-        }
-      }
-
-      tr.innerHTML = `
-        <td style="color:var(--gray); font-size:13px;">${d}</td>
-        <td><b>${t.userName}</b></td>
-        <td><span class="badge ${t.type==='deposit'?'bg-green':'bg-red'}">${t.type==='deposit'?'ฝากออม':'ถอนทอง'}</span></td>
-        <td style="font-weight:bold; color:${t.type==='deposit'?'var(--green)':'var(--red)'}; font-size:15px;">฿${amt.toLocaleString()}</td>
-        <td><div style="font-size:13px; max-width: 150px; overflow:hidden; text-overflow:ellipsis;" title="${rm}">${rm}</div>${slipBtn}</td>
-        <td>${statusStr}</td>
-        <td><div class="flex gap-2">${actionBtns}</div></td>
+        <div class="card mt-4">
+          <h3 class="mb-4"><i class="fa-solid fa-chart-bar text-primary"></i> กราฟรายได้ 7 วันล่าสุด (Mockup)</h3>
+          <canvas id="incomeChart" height="75"></canvas>
+        </div>
       `;
-      tbody.appendChild(tr);
-    });
-  };
+    },
 
-  const renderAdminUsers = () => {
-    const tbody = document.querySelector('#table-users tbody');
-    if(!tbody) return;
-    tbody.innerHTML = '';
-    const myRole = window.appState.currentUser ? window.appState.currentUser.role : '';
-    const myId = window.appState.currentUser ? window.appState.currentUser.id : '';
-
-    if(!window.appState.users) return;
-
-    window.appState.users.forEach(u => {
-      let tr = document.createElement('tr');
-      let rText = u.role === 'superadmin' ? '<span class="badge bg-gold">Super Admin</span>' : (u.role === 'subadmin' ? '<span class="badge bg-green">Admin</span>' : '<span class="badge" style="background:#eee; color:var(--black)">ลูกค้า</span>');
-      
-      let actionBtns = '-';
-      if(myRole === 'superadmin' && u.id !== myId) {
-        let toggleRole = u.role === 'customer' ? `<button class="btn btn-sm btn-outline" onclick="changeRole('${u.id}', 'subadmin')">ตั้งเป็น Admin</button>` : `<button class="btn btn-sm btn-outline" style="border-color:var(--red); color:var(--red)" onclick="changeRole('${u.id}', 'customer')">ปลด Admin</button>`;
-        actionBtns = toggleRole;
-      }
-      
-      let userAvatar = u.profilePicBase64 ? `<img src="${u.profilePicBase64}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">` : `<div style="width:36px; height:36px; border-radius:50%; background:var(--gray-light); display:flex; align-items:center; justify-content:center; font-size:16px;">👤</div>`;
-      let bal = u.balance ? u.balance : 0;
-
-      tr.innerHTML = `
-        <td>${userAvatar}</td>
-        <td><b style="font-size:15px;">${u.name}</b></td>
-        <td style="color:var(--gray);">${u.phone}</td>
-        <td>${rText}</td>
-        <td style="font-weight:bold; color:var(--gold-dark); font-size:15px;">฿${bal.toLocaleString()}</td>
-        <td>${actionBtns}</td>
+    bookings: () => {
+      const sorted = [...app.state.bookings].sort((a,b) => new Date(b.dateFrom)-new Date(a.dateFrom));
+      return `
+        <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap; gap:12px;">
+          <h2>จัดการการจอง & ตรวจสอบสลิป</h2>
+          ${app.isMaster() ? `<button class="btn btn-outline btn-sm" style="color:var(--success); border-color:var(--success);" onclick="logic.exportExcel('bookings')"><i class="fa-solid fa-file-excel"></i> Export Excel</button>` : ''}
+        </div>
+        
+        <!-- Mobile card view -->
+        <div class="mobile-card-list" id="booking-mobile-list">
+          ${sorted.length === 0 ? `<div class="empty-state"><i class="fa-solid fa-calendar-xmark"></i><p>ยังไม่มีข้อมูลการจอง</p></div>` :
+            sorted.map(b => {
+              const u = app.state.users.find(x => x.id === b.userId);
+              const c = app.state.cars.find(x => x.id === b.carId);
+              const st = utils.getBookingStatusDisplay(b);
+              return `
+              <div class="card mb-3 p-4">
+                <div class="flex justify-between items-center mb-3">
+                  <div>
+                    <span class="font-bold text-primary">${b.id}</span>
+                    ${b.status === 'Pending' ? `<span class="badge badge-warning ml-2" style="margin-left:6px;"><i class="fa-solid fa-circle-dot"></i> รอตรวจสอบ</span>` : ''}
+                  </div>
+                  <span class="badge badge-${st.class}">${st.text}</span>
+                </div>
+                <div class="grid" style="grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; font-size:0.88rem;">
+                  <div>
+                    <div class="text-muted" style="font-size:0.75rem;">ลูกค้า</div>
+                    <div class="font-bold">${u ? u.name : 'Unknown'}</div>
+                    <div class="text-muted">${u ? u.phone : ''}</div>
+                  </div>
+                  <div>
+                    <div class="text-muted" style="font-size:0.75rem;">รถยนต์</div>
+                    <div class="font-bold text-primary">${c ? c.name : 'Car'}</div>
+                    <div class="text-muted">${b.days} วัน</div>
+                  </div>
+                  <div>
+                    <div class="text-muted" style="font-size:0.75rem;">วันเช่า</div>
+                    <div>${utils.formatDate(b.dateFrom)}</div>
+                  </div>
+                  <div>
+                    <div class="text-muted" style="font-size:0.75rem;">ยอดชำระ</div>
+                    <div class="font-bold">฿${utils.formatMoney(b.total + (b.fine || 0))}</div>
+                    ${b.fine ? `<div class="text-danger" style="font-size:0.75rem;">+ ค่าปรับ ฿${utils.formatMoney(b.fine)}</div>` : ''}
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button class="btn btn-outline btn-sm flex-1" onclick="ui.showAdminBookingModal('${b.id}')"><i class="fa-solid fa-pen-to-square"></i> ตรวจสอบ</button>
+                  <button class="btn btn-info btn-sm flex-1" onclick="ui.showReceiptModal('${b.id}')"><i class="fa-solid fa-print"></i> บิล</button>
+                </div>
+              </div>`;
+            }).join('')}
+        </div>
       `;
-      tbody.appendChild(tr);
-    });
-  };
+    },
 
-  window.changeRole = (uid, newRole) => {
-    if(confirm(`ต้องการเปลี่ยนสิทธิ์ผู้ใช้นี้เป็น ${newRole} ใช่หรือไม่?`)) {
-      showLoading(true);
+    cars: () => `
+      <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap; gap:12px;">
+        <h2>จัดการรถยนต์ (Fleet)</h2>
+        <div class="flex gap-2">
+          ${app.isMaster() ? `<button class="btn btn-outline btn-sm" style="color:var(--success); border-color:var(--success);" onclick="logic.exportExcel('cars')"><i class="fa-solid fa-file-excel"></i> Export</button>` : ''}
+          <button class="btn btn-primary btn-sm" onclick="ui.showCarFormModal()"><i class="fa-solid fa-plus"></i> เพิ่มรถใหม่</button>
+        </div>
+      </div>
+      <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+        ${app.state.cars.map(c => {
+          const bkCount = app.state.bookings.filter(b => b.carId === c.id && b.status !== 'Cancelled').length;
+          return `
+          <div class="card p-0 overflow-hidden" style="border-radius:20px;">
+            <div style="height:160px; background:url('${c.images[0]}') center/cover; position:relative;">
+              <div style="position:absolute; bottom:0; left:0; right:0; background:linear-gradient(to top, rgba(0,0,0,0.7), transparent); padding:12px 14px;">
+                <span class="badge badge-info" style="font-size:0.7rem;">${c.type}</span>
+              </div>
+            </div>
+            <div class="p-4">
+              <div class="flex justify-between items-start mb-1">
+                <h3 style="font-size:1.05rem; font-weight:700;">${c.name}</h3>
+                <span style="font-size:0.78rem; color:var(--text-muted);">${bkCount} ครั้ง</span>
+              </div>
+              <div class="text-primary font-bold mb-1" style="font-size:1.1rem;">฿${utils.formatMoney(c.price)}<span class="text-muted" style="font-size:0.82rem; font-weight:400;"> /วัน</span></div>
+              <div class="car-rating mb-3">
+                <i class="fa-solid fa-star" style="color:var(--warning);"></i> ${c.rating} (${c.reviews} รีวิว)
+              </div>
+              <div class="flex gap-2">
+                <button class="btn btn-outline btn-sm flex-1" onclick="ui.showCarFormModal(${c.id})"><i class="fa-solid fa-edit"></i> แก้ไข</button>
+                <button class="btn btn-danger btn-sm btn-icon" onclick="logic.deleteCar(${c.id})"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `,
+
+    crm: () => `
+      <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap; gap:12px;">
+        <h2>ระบบจัดการลูกค้า (CRM)</h2>
+        ${app.isMaster() ? `<button class="btn btn-outline btn-sm" style="color:var(--success); border-color:var(--success);" onclick="logic.exportExcel('users')"><i class="fa-solid fa-file-excel"></i> Export</button>` : ''}
+      </div>
       
-      let targetUser = null;
-      for(let i=0; i<window.appState.users.length; i++){
-         if(window.appState.users[i].id === uid) targetUser = window.appState.users[i];
-      }
+      <!-- Summary row -->
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:20px;">
+        <div class="card-flat text-center p-3">
+          <div style="font-size:1.6rem; font-weight:700; color:var(--primary);">${app.state.users.filter(u=>u.role==='user').length}</div>
+          <div class="text-muted text-sm">ลูกค้าทั้งหมด</div>
+        </div>
+        <div class="card-flat text-center p-3">
+          <div style="font-size:1.6rem; font-weight:700; color:var(--warning);">${app.state.users.filter(u=>u.tier==='Gold').length}</div>
+          <div class="text-muted text-sm">Gold Members</div>
+        </div>
+        <div class="card-flat text-center p-3">
+          <div style="font-size:1.6rem; font-weight:700; color:var(--purple);">${app.state.users.filter(u=>u.tier==='Platinum').length}</div>
+          <div class="text-muted text-sm">Platinum Members</div>
+        </div>
+      </div>
+
+      <!-- Mobile cards -->
+      ${app.state.users.filter(u => u.role==='user').length === 0 
+        ? `<div class="empty-state"><i class="fa-solid fa-users"></i><p>ยังไม่มีลูกค้าในระบบ</p></div>` 
+        : app.state.users.filter(u => u.role==='user').map(u => {
+            const bCount = app.state.bookings.filter(b => b.userId === u.id).length;
+            const tierColors = { Silver: '#94a3b8', Gold: '#f59e0b', Platinum: '#8b5cf6' };
+            const tc = tierColors[u.tier] || '#94a3b8';
+            return `
+            <div class="card mb-3 p-4 flex justify-between items-center" style="flex-wrap:wrap; gap:12px;">
+              <div class="flex items-center gap-3">
+                <div style="width:44px; height:44px; border-radius:50%; background:var(--primary-light); display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:var(--primary); font-weight:700; flex-shrink:0;">
+                  ${u.name.charAt(0)}
+                </div>
+                <div>
+                  <div class="font-bold">${u.name}</div>
+                  <div class="text-muted text-sm">${u.phone}</div>
+                  <div style="margin-top:3px;">
+                    <span style="font-size:0.75rem; color:${tc}; font-weight:600;">● ${u.tier}</span>
+                    <span class="text-muted text-sm"> · ${utils.formatMoney(u.points)} Pts · ${bCount} ครั้ง</span>
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ui.showCRMEditModal('${u.id}')"><i class="fa-solid fa-gear"></i> จัดการ</button>
+            </div>`;
+          }).join('')}
+    `,
+
+    settings: () => {
+      const bList = app.state.branches.map(b => `
+        <div class="flex justify-between items-center p-3 mb-2" style="background:var(--bg-body); border-radius:12px; border:1px solid var(--border);">
+          <div>
+            <span class="badge badge-primary mr-2">${b.id}</span>
+            <span>${b.name}</span>
+          </div>
+          <button class="btn btn-danger btn-xs" onclick="logic.deleteBranch('${b.id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('');
+      return `
+        <h2 class="mb-4">ตั้งค่าร้านค้า & ดีไซน์</h2>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 20px;" id="setting-grid">
+          <div class="card">
+            <h4 class="mb-4" style="padding-bottom:12px; border-bottom:1px solid var(--border);"><i class="fa-solid fa-store text-primary"></i> ข้อมูลหน้าร้าน</h4>
+            <div class="input-group"><label>ชื่อร้าน / แบรนด์</label><input type="text" id="set-store-name" class="input-control" value="${app.state.settings.storeName}"></div>
+            <div class="input-group">
+              <label>อัปโหลดโลโก้ร้านค้า</label>
+              <input type="file" accept="image/*" class="input-control" onchange="logic.handleFileUpload(event, 'setLogo')">
+              <img id="preview-setLogo" src="${app.state.settings.logoUrl || ''}" style="max-height:50px; display:${app.state.settings.logoUrl?'block':'none'}; margin-top:8px; border-radius:8px;">
+            </div>
+            <div class="input-group"><label>ข้อความพาดหัวหลัก</label><input type="text" id="set-hero-title" class="input-control" value="${app.state.settings.heroTitle}"></div>
+            <div class="input-group"><label>ข้อความรอง</label><input type="text" id="set-hero-sub" class="input-control" value="${app.state.settings.heroSub}"></div>
+            <div class="input-group"><label>เบอร์โทรศัพท์ติดต่อ</label><input type="text" id="set-phone" class="input-control" value="${app.state.settings.phone}"></div>
+          </div>
+
+          <div>
+            <div class="card mb-4">
+              <h4 class="mb-4" style="padding-bottom:12px; border-bottom:1px solid var(--border);"><i class="fa-solid fa-money-bill-transfer text-primary"></i> บัญชีรับเงิน & QR</h4>
+              <div class="input-group"><label>ธนาคาร</label><input type="text" id="set-bank" class="input-control" value="${app.state.settings.bank}"></div>
+              <div class="input-group"><label>เลขที่บัญชี</label><input type="text" id="set-acc-no" class="input-control" value="${app.state.settings.accNo}"></div>
+              <div class="input-group"><label>ชื่อบัญชี</label><input type="text" id="set-acc-name" class="input-control" value="${app.state.settings.accName}"></div>
+              <div class="input-group">
+                <label>อัปโหลด QR Code รับเงิน</label>
+                <input type="file" accept="image/*" class="input-control" onchange="logic.handleFileUpload(event, 'setQR')">
+                <img id="preview-setQR" src="${app.state.settings.qrUrl || ''}" style="max-height:100px; display:${app.state.settings.qrUrl?'block':'none'}; margin-top:8px; border-radius:8px; border:1px solid var(--border);">
+              </div>
+            </div>
+
+            <div class="card">
+              <h4 class="mb-3" style="padding-bottom:12px; border-bottom:1px solid var(--border);"><i class="fa-solid fa-map-location-dot text-primary"></i> สาขา / สถานที่รับ-คืนรถ</h4>
+              <div style="max-height:200px; overflow-y:auto; margin-bottom:12px;">${bList}</div>
+              <div class="flex gap-2">
+                <input type="text" id="new-branch-id" class="input-control" placeholder="รหัส (เช่น BKK)" style="width:35%;">
+                <input type="text" id="new-branch-name" class="input-control" placeholder="ชื่อสาขา">
+              </div>
+              <button class="btn btn-outline btn-sm w-full mt-2" onclick="logic.addBranch()"><i class="fa-solid fa-plus"></i> เพิ่มสาขา</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary w-full mt-4 btn-lg" onclick="logic.saveSettings()"><i class="fa-solid fa-save"></i> บันทึกการตั้งค่าทั้งหมด</button>
+        <style>@media(max-width:768px){ #setting-grid { grid-template-columns: 1fr !important; } }</style>
+      `;
+    },
+
+    admins: () => `
+      <h2 class="mb-4" style="color:var(--warning);"><i class="fa-solid fa-user-shield"></i> จัดการสิทธิ์แอดมิน (Master Only)</h2>
+      ${app.state.users.map(u => {
+        const isMe = u.id === app.currentUser.id;
+        const roleColors = { admin_master: 'danger', admin_sub: 'info', user: 'warning' };
+        return `
+        <div class="card mb-3 p-4">
+          <div class="flex justify-between items-center" style="flex-wrap:wrap; gap:12px;">
+            <div class="flex items-center gap-3">
+              <div style="width:42px; height:42px; border-radius:50%; background:var(--primary-light); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--primary); flex-shrink:0;">
+                ${u.name.charAt(0)}
+              </div>
+              <div>
+                <div class="font-bold">${u.name} ${isMe ? '<span class="badge badge-success" style="margin-left:4px;">(คุณ)</span>' : ''}</div>
+                <div class="text-muted text-sm">${u.phone}</div>
+                <span class="badge badge-${roleColors[u.role] || 'warning'}" style="margin-top:4px;">${u.role}</span>
+              </div>
+            </div>
+            <div>
+              ${!isMe ? `
+                <select class="input-control" style="width:auto; padding:8px 32px 8px 12px; font-size:0.85rem;" onchange="logic.changeUserRole('${u.id}', this.value)">
+                  <option value="user" ${u.role==='user'?'selected':''}>ลูกค้าทั่วไป</option>
+                  <option value="admin_sub" ${u.role==='admin_sub'?'selected':''}>แอดมินรอง</option>
+                  <option value="admin_master" ${u.role==='admin_master'?'selected':''}>แอดมินหลัก</option>
+                </select>
+              ` : '<span class="text-muted text-sm">ไม่สามารถเปลี่ยนสิทธิ์ตัวเองได้</span>'}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    `
+  }
+};
+
+// --- 6. UI CONTROLLERS ---
+const ui = {
+  showModal(title, contentHTML, sizeClass = '', subtitle = '') {
+    const root = document.getElementById('modal-root');
+    root.innerHTML = `
+      <div class="modal-overlay" id="main-modal">
+        <div class="modal-content ${sizeClass}">
+          <div class="modal-close" onclick="ui.closeModal()"><i class="fa-solid fa-times"></i></div>
+          <div class="modal-header">
+            <div class="modal-title no-print">${title}</div>
+            ${subtitle ? `<div class="modal-subtitle">${subtitle}</div>` : ''}
+          </div>
+          ${contentHTML}
+        </div>
+      </div>`;
+    setTimeout(() => document.getElementById('main-modal').classList.add('active'), 10);
+  },
+  
+  closeModal() {
+    const m = document.getElementById('main-modal');
+    if(m) {
+      m.classList.remove('active');
+      setTimeout(() => m.remove(), 300);
+      app.tempUploads = {}; 
+    }
+  },
+
+  showLoginModal() {
+    this.showModal('เข้าสู่ระบบ', `
+      <p class="text-muted mb-4" style="font-size:0.88rem; line-height:1.6;">
+        เข้าสู่ระบบด้วยเบอร์โทรศัพท์และรหัสผ่าน หรือสมัครสมาชิกใหม่<br>
+        <small class="text-info">* ผู้ลงทะเบียนคนแรกในระบบจะได้รับสิทธิ์ Master Admin โดยอัตโนมัติ</small>
+      </p>
       
-      if(targetUser) targetUser.role = newRole;
-      safeUpdateDoc(getDocRef('appUsers', uid), { role: newRole });
+      <div class="input-group">
+        <label>ชื่อ-นามสกุล <span class="text-muted" style="font-size:0.75rem;">(เฉพาะสมัครใหม่)</span></label>
+        <div class="input-with-icon">
+          <i class="fa-solid fa-user input-icon"></i>
+          <input type="text" id="log-name" class="input-control" placeholder="ชื่อ นามสกุล">
+        </div>
+      </div>
+      <div class="input-group">
+        <label>เบอร์โทรศัพท์ <span class="text-danger">*</span></label>
+        <div class="input-with-icon">
+          <i class="fa-solid fa-phone input-icon"></i>
+          <input type="tel" id="log-phone" class="input-control" placeholder="08xxxxxxxx" required>
+        </div>
+      </div>
+      <div class="input-group mb-6">
+        <label>รหัสผ่าน <span class="text-danger">*</span></label>
+        <div class="input-with-icon">
+          <i class="fa-solid fa-lock input-icon"></i>
+          <input type="password" id="log-pass" class="input-control" placeholder="รหัสผ่าน" required 
+            onkeydown="if(event.key==='Enter') logic.login()">
+        </div>
+      </div>
       
-      renderAdminUsers();
-      showToast("เปลี่ยนสิทธิ์สำเร็จ");
-      setTimeout(() => { showLoading(false); }, 200);
-    }
-  };
-
-  window.viewSlip = (txId) => {
-    let tx = null;
-    for(let i=0; i<window.appState.transactions.length; i++){
-       if(window.appState.transactions[i].id === txId) tx = window.appState.transactions[i];
-    }
-    
-    if(tx && tx.slipBase64) {
-      const img = getEl('slip-image-full');
-      if(img) { img.src = tx.slipBase64; openModal('modal-view-slip'); }
-    }
-  };
-
-  window.openEditWithdraw = (txId, reqAmount) => {
-    pendingTxId = txId;
-    setText('mw-req-amt', (reqAmount || 0).toLocaleString());
-    setVal('mw-app-amt', reqAmount || 0);
-    openModal('modal-edit-withdraw');
-  };
-
-  window.confirmApproveWithdraw = () => {
-    const el = getEl('mw-app-amt');
-    const appAmt = el ? parseFloat(el.value) : 0;
-    if(isNaN(appAmt) || appAmt <= 0) return showToast("ยอดเงินไม่ถูกต้อง", true);
-    closeModal('modal-edit-withdraw');
-    processTx(pendingTxId, 'approved', appAmt);
-  };
-
-  window.approveTx = (txId) => {
-    if(confirm("ยืนยันการอนุมัติรายการนี้?")) {
-      processTx(txId, 'approved');
-    }
-  };
-
-  window.rejectTx = (txId) => {
-    const reason = prompt("ระบุเหตุผลที่ปฏิเสธ (ถ้ามี):");
-    if(reason !== null) {
-      processTx(txId, 'rejected', null, reason);
-    }
-  };
-
-  const processTx = (txId, status, overrideAmount = null, rejectReason = "") => {
-    showLoading(true);
-    
-    let tx = null;
-    if(window.appState.transactions) {
-       for(let i=0; i<window.appState.transactions.length; i++) {
-          if(window.appState.transactions[i].id === txId) tx = window.appState.transactions[i];
-       }
-    }
-    
-    if(!tx) { showLoading(false); return; }
-
-    let user = null;
-    if(window.appState.users) {
-       for(let i=0; i<window.appState.users.length; i++) {
-          if(window.appState.users[i].id === tx.userId) user = window.appState.users[i];
-       }
-    }
-
-    let finalAmount = overrideAmount !== null ? overrideAmount : (tx.amount ? tx.amount : 0);
-
-    if(status === 'approved' && user) {
-      let newBalance = user.balance ? user.balance : 0;
-      if(tx.type === 'deposit') newBalance += finalAmount;
-      else if(tx.type === 'withdraw') {
-        if(finalAmount > newBalance) {
-          showToast("ลูกค้ามียอดไม่พอให้หัก", true);
-          showLoading(false);
-          return;
-        }
-        newBalance -= finalAmount;
-      }
-      user.balance = newBalance;
-      safeUpdateDoc(getDocRef('appUsers', user.id), { balance: newBalance });
-    }
-
-    tx.status = status;
-    let updateData = { status: status };
-    if(overrideAmount !== null) { tx.amount = overrideAmount; updateData.amount = overrideAmount; }
-    if(rejectReason) {
-      const rm = tx.remark ? tx.remark : '';
-      tx.remark = rm + ` [ปฏิเสธ: ${rejectReason}]`;
-      updateData.remark = tx.remark;
-    }
-
-    safeUpdateDoc(getDocRef('transactions', txId), updateData);
-    
-    try {
-      localStorage.setItem('cache_users', JSON.stringify(window.appState.users));
-      localStorage.setItem('cache_txs', JSON.stringify(window.appState.transactions));
-    } catch(e){}
-    
-    renderAdminTransactions();
-    renderAdminUsers();
-    updateDashboardStats();
-    
-    let statTh = status==='approved'?'✅ อนุมัติสำเร็จ':'❌ ถูกปฏิเสธ';
-    sendTgMsg(`อัปเดตสถานะธุรกรรม\nผู้ใช้: ${tx.userName}\nประเภท: ${tx.type==='deposit'?'ฝาก':'ถอน'}\nยอด: ฿${finalAmount.toLocaleString()}\nสถานะ: ${statTh}`);
-    
-    showToast("ดำเนินการสำเร็จ");
-    setTimeout(() => { showLoading(false); }, 200);
-  };
-
-  const updateSettingsUI = () => {
-    const s = window.appState.settings || {};
-    
-    const sName = s.shopName ? s.shopName : 'พรีเมียมออมทอง';
-    setText('cust-header-name', sName);
-    setText('admin-shop-name', sName);
-    setText('admin-shop-name-sidebar', sName);
-    setText('login-shop-name', sName); 
-    
-    setText('cust-bank-name', s.bankName ? s.bankName : '-');
-    setText('cust-bank-accname', s.bankAccName ? s.bankAccName : '-');
-    setText('cust-bank-accno', s.bankAccNo ? s.bankAccNo : '-');
-    
-    const lineIdVal = s.lineId ? s.lineId : '';
-    const lineLinkVal = s.lineLink ? s.lineLink : '';
-    const phoneVal = s.phone ? s.phone : '';
-    
-    let contactHtml = '';
-    if (phoneVal) contactHtml += `<div style="margin-bottom:8px;">📞 โทร: <a href="tel:${phoneVal}" style="color:var(--gold-dark); text-decoration:none; font-weight:700;">${phoneVal}</a></div>`;
-    if (lineIdVal) contactHtml += `<div style="margin-bottom:12px;">💬 Line ID: <span style="color:var(--gold-dark); font-weight:700;">${lineIdVal}</span></div>`;
-    
-    const elDetails = getEl('cust-shop-contact-details');
-    if (elDetails) elDetails.innerHTML = contactHtml ? contactHtml : '-';
-    
-    const elBtn = getEl('cust-shop-contact-btn');
-    if (elBtn) {
-        if (lineLinkVal) {
-            let safeLink = lineLinkVal.startsWith('http') ? lineLinkVal : `https://${lineLinkVal}`;
-            elBtn.innerHTML = `<a href="${safeLink}" target="_blank" class="btn btn-success" style="display:inline-flex; width:100%; text-decoration:none; padding:12px 16px; font-size:15px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);">✅ คลิกเพิ่มเพื่อน Line ติดต่อร้าน</a>`;
-        } else {
-            elBtn.innerHTML = '';
-        }
-    }
-    
-    if(s.shopLogoBase64) {
-      const lg = getEl('cust-header-logo');
-      if(lg) { lg.src = s.shopLogoBase64; lg.style.display = 'block'; }
-      const lfb = getEl('cust-header-logo-fallback');
-      if(lfb) lfb.style.display = 'none';
-      const lp = getEl('set-logo-preview');
-      if(lp) { lp.src = s.shopLogoBase64; lp.classList.remove('hidden'); }
+      <button class="btn btn-primary w-full btn-lg" onclick="logic.login()">
+        <i class="fa-solid fa-sign-in-alt"></i> เข้าสู่ระบบ / สมัครสมาชิก
+      </button>
       
-      const logImg = getEl('login-logo-img');
-      if(logImg) { logImg.src = s.shopLogoBase64; logImg.style.display = 'block'; }
-      const logFb = getEl('login-logo-fallback');
-      if(logFb) logFb.style.display = 'none';
-    }
+      <p class="text-center text-muted mt-4" style="font-size:0.8rem;">
+        <i class="fa-solid fa-shield-halved text-success"></i> ข้อมูลของคุณได้รับการเข้ารหัสอย่างปลอดภัย
+      </p>
+    `, '', 'กรอกข้อมูลเพื่อเข้าสู่ระบบหรือสมัครสมาชิก');
+    
+    // Focus phone field
+    setTimeout(() => document.getElementById('log-phone')?.focus(), 200);
+  },
 
-    if(s.qrBase64) {
-      const qg = getEl('cust-qr-img');
-      if(qg) { qg.src = s.qrBase64; qg.style.display = 'block'; }
-      const qfb = getEl('cust-qr-placeholder');
-      if(qfb) qfb.style.display = 'none';
-      const qp = getEl('set-qr-preview');
-      if(qp) { qp.src = s.qrBase64; qp.classList.remove('hidden'); }
-    }
-
-    setVal('set-shopname', s.shopName ? s.shopName : '');
-    setVal('set-phone', s.phone ? s.phone : '');
-    setVal('set-line-id', s.lineId ? s.lineId : '');
-    setVal('set-line-link', s.lineLink ? s.lineLink : '');
-    setVal('set-bankname', s.bankName ? s.bankName : '');
-    setVal('set-bankaccname', s.bankAccName ? s.bankAccName : '');
-    setVal('set-bankaccno', s.bankAccNo ? s.bankAccNo : '');
-  };
-
-  window.saveSettings = () => {
-    showLoading(true);
-    const newData = {
-      shopName: getVal('set-shopname'),
-      phone: getVal('set-phone'),
-      lineId: getVal('set-line-id'),
-      lineLink: getVal('set-line-link'),
-      bankName: getVal('set-bankname'),
-      bankAccName: getVal('set-bankaccname'),
-      bankAccNo: getVal('set-bankaccno'),
-      tgToken: "8731749401:AAEmA6wiK5o4NM0CcjJnmgt_827PbyMtPYw", // FIXED
-      tgChatId: getVal('set-tg-chatid')
+  showCarDetailModal(carId) {
+    const c = app.state.cars.find(x => x.id === carId);
+    const isAvail = utils.isCarAvailable(c.id, app.searchParams.dateFrom, app.searchParams.dateTo);
+    
+    window.changeMainImg = (src, el) => {
+      document.getElementById('main-detail-img').src = src;
+      document.querySelectorAll('.gallery-thumbnails img').forEach(img => img.classList.remove('active'));
+      el.classList.add('active');
     };
-    
-    const qrInput = getEl('set-qr-code');
-    if(qrInput && qrInput.dataset && qrInput.dataset.base64) newData.qrBase64 = qrInput.dataset.base64;
 
-    const logoInput = getEl('set-shop-logo');
-    if(logoInput && logoInput.dataset && logoInput.dataset.base64) newData.shopLogoBase64 = logoInput.dataset.base64;
+    const thumbs = c.images.map((img, i) => `<img src="${img}" class="${i===0?'active':''}" onclick="changeMainImg('${img}', this)">`).join('');
+    const featureTags = c.features.split(',').map(f => `<span class="car-feature-tag">${f.trim()}</span>`).join('');
 
-    window.appState.settings = {...(window.appState.settings||{}), ...newData};
-    try { localStorage.setItem('cache_settings', JSON.stringify(window.appState.settings)); } catch(e){}
-    updateSettingsUI();
+    this.showModal(c.name, `
+      <div class="car-img-container" style="height:240px; border-radius:16px; margin-bottom:12px;">
+        <img id="main-detail-img" src="${c.images[0]}" alt="${c.name}" style="border-radius:16px;">
+      </div>
+      <div class="gallery-thumbnails mb-4">${thumbs}</div>
+      
+      <div class="features-grid">
+        <div class="feature-item">
+          <i class="fa-solid fa-battery-full text-success"></i>
+          <div class="feature-val">${c.range} km</div>
+          <div class="feature-name">ระยะต่อชาร์จ</div>
+        </div>
+        <div class="feature-item">
+          <i class="fa-solid fa-users text-info"></i>
+          <div class="feature-val">${c.seats} ที่นั่ง</div>
+          <div class="feature-name">ความจุผู้โดยสาร</div>
+        </div>
+        <div class="feature-item">
+          <i class="fa-solid fa-star text-warning"></i>
+          <div class="feature-val">${c.rating}</div>
+          <div class="feature-name">${c.reviews} รีวิว</div>
+        </div>
+        <div class="feature-item">
+          <i class="fa-solid fa-tag text-primary"></i>
+          <div class="feature-val">${c.type}</div>
+          <div class="feature-name">ประเภทรถ</div>
+        </div>
+      </div>
+      
+      <div class="mb-4">
+        <div class="text-muted text-sm mb-2">ฟีเจอร์เด่น</div>
+        <div class="car-features-tags">${featureTags}</div>
+      </div>
+      
+      <div class="flex justify-between items-center p-4" style="background:var(--primary-light); border-radius:16px;">
+        <div>
+          <div class="text-muted text-sm">ราคาเช่า / วัน</div>
+          <div class="font-bold text-primary" style="font-size:2rem; line-height:1.1;">฿${utils.formatMoney(c.price)}</div>
+        </div>
+        <button class="btn btn-primary btn-lg" ${isAvail?'':'disabled'} onclick="ui.showBookingModal(${c.id})" style="${isAvail?'':'opacity:0.5; cursor:not-allowed;'}">
+          ${isAvail ? '<i class="fa-solid fa-calendar-check"></i> จองเลย' : '<i class="fa-solid fa-lock"></i> ไม่ว่าง'}
+        </button>
+      </div>
+      ${!isAvail ? `<p class="text-center text-muted mt-3 text-sm"><i class="fa-solid fa-info-circle"></i> รถไม่ว่างในช่วงวันที่เลือก กรุณาเลือกวันอื่น</p>` : ''}
+    `, '', `${c.type} · ฿${utils.formatMoney(c.price)}/วัน`);
+  },
 
-    safeSetDoc(getDocRef('settings', 'global'), newData, {merge:true});
-    
-    showToast("บันทึกการตั้งค่าสำเร็จ");
-    setTimeout(() => { showLoading(false); }, 200);
-  };
+  showBookingModal(carId) {
+    if(!app.currentUser) return this.showLoginModal();
+    const c = app.state.cars.find(x => x.id === carId);
+    const bOpts = app.state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
 
-  const sendTgMsg = async (text) => {
-    const s = window.appState.settings || {};
-    if(!s.tgToken || !s.tgChatId) return;
-    try {
-      await fetch(`https://api.telegram.org/bot${s.tgToken}/sendMessage`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ chat_id: s.tgChatId, text: text, parse_mode: 'HTML' })
-      });
-    } catch(e) { console.log('TG Error:', e); }
-  };
+    this.showModal(`ยืนยันการจอง`, `
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 28px;" id="booking-grid">
+        <!-- Left Column -->
+        <div>
+          <h4 class="mb-3 flex items-center gap-2"><i class="fa-solid fa-car text-primary"></i> ข้อมูลการเช่า</h4>
+          <div class="card-flat p-3 mb-4" style="border-radius:14px;">
+            <div class="font-bold text-primary mb-3" style="font-size:1.05rem;">${c.name}</div>
+            <div class="input-group mb-2">
+              <label>สถานที่รับรถ</label>
+              <select id="bk-edit-pick" class="input-control" style="padding:8px 12px;" onchange="app.searchParams.pick=this.value">
+                ${app.state.branches.map(b => `<option value="${b.id}" ${app.searchParams.pick===b.id?'selected':''}>${b.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="input-group mb-2">
+              <label>วันที่รับรถ</label>
+              <input type="date" id="bk-edit-dfrom" class="input-control" style="padding:8px 12px;" value="${app.searchParams.dateFrom}" onchange="logic.recalcCustomerBookingPrice(${c.price})">
+            </div>
+            <div class="input-group mb-2">
+              <label>สถานที่คืนรถ</label>
+              <select id="bk-edit-drop" class="input-control" style="padding:8px 12px;" onchange="app.searchParams.drop=this.value">
+                ${app.state.branches.map(b => `<option value="${b.id}" ${app.searchParams.drop===b.id?'selected':''}>${b.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="input-group mb-0">
+              <label>วันที่คืนรถ</label>
+              <input type="date" id="bk-edit-dto" class="input-control" style="padding:8px 12px;" value="${app.searchParams.dateTo}" onchange="logic.recalcCustomerBookingPrice(${c.price})">
+            </div>
+            <div class="mt-3 p-2 text-center" style="background:var(--primary-light); border-radius:10px; font-weight:600; color:var(--primary); font-size:0.9rem;" id="bk-disp-days">
+              <i class="fa-solid fa-calendar-days"></i> รวม ${utils.calcDays(app.searchParams.dateFrom, app.searchParams.dateTo)} วัน
+            </div>
+          </div>
 
-  window.testTelegram = () => {
-    showToast("กำลังส่งข้อความทดสอบ...");
-    sendTgMsg("🔔 ข้อความทดสอบจากระบบออมทองพรีเมียม");
-  };
+          <h4 class="mb-3 flex items-center gap-2"><i class="fa-solid fa-id-card text-primary"></i> เอกสารผู้เช่า</h4>
+          <div class="input-group mb-2">
+            <label>ใบขับขี่ <span class="text-muted">(ถ้ามี)</span></label>
+            <input type="file" accept="image/*" class="input-control" onchange="logic.handleFileUpload(event, 'license')">
+            <img id="preview-license" style="max-height:80px; display:none; margin-top:8px; border-radius:8px; object-fit:cover;">
+          </div>
+          <div class="input-group">
+            <label>บัตรประชาชน <span class="text-muted">(ถ้ามี)</span></label>
+            <input type="file" accept="image/*" class="input-control" onchange="logic.handleFileUpload(event, 'idcard')">
+            <img id="preview-idcard" style="max-height:80px; display:none; margin-top:8px; border-radius:8px; object-fit:cover;">
+          </div>
+        </div>
 
-  window.exportData = (type) => {
-    let data = window.appState[type];
-    if(!data || data.length === 0) return showToast("ไม่มีข้อมูลให้ Export", true);
-    
-    let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
-    if(type === 'users') {
-      csvContent += "Name,Phone,Role,Balance\n";
-      data.forEach(u => { 
-        let b = u.balance ? u.balance : 0;
-        csvContent += `"${u.name}","${u.phone}","${u.role}","${b}"\n`; 
-      });
+        <!-- Right Column -->
+        <div>
+          <h4 class="mb-3 flex items-center gap-2"><i class="fa-solid fa-file-invoice-dollar text-primary"></i> สรุปค่าใช้จ่าย</h4>
+          <div class="card-flat p-4 mb-4" style="border-radius:14px;">
+            <div class="info-row">
+              <span class="info-row-label" id="bk-disp-renttext">ค่าเช่า (${utils.calcDays(app.searchParams.dateFrom, app.searchParams.dateTo)} วัน)</span>
+              <span class="info-row-value" id="bk-disp-rentprice">฿${utils.formatMoney(c.price * utils.calcDays(app.searchParams.dateFrom, app.searchParams.dateTo))}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row-label text-success">ส่วนลด</span>
+              <span class="info-row-value text-success font-bold" id="book-discount">฿0</span>
+            </div>
+            <div class="flex justify-between items-center mt-3 pt-2" style="border-top:2px solid var(--border);">
+              <span class="font-bold">ยอดชำระสุทธิ</span>
+              <span class="font-bold text-primary" style="font-size:1.8rem; line-height:1;" id="book-net" data-net="${c.price * utils.calcDays(app.searchParams.dateFrom, app.searchParams.dateTo)}">฿${utils.formatMoney(c.price * utils.calcDays(app.searchParams.dateFrom, app.searchParams.dateTo))}</span>
+            </div>
+            <div class="flex gap-2 mt-3">
+              <div class="input-with-icon flex-1">
+                <i class="fa-solid fa-tag input-icon"></i>
+                <input type="text" id="promo-code" class="input-control" placeholder="โค้ดส่วนลด" style="padding:9px 12px 9px 36px; font-size:0.9rem;">
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="logic.applyPromo(${c.price})" style="white-space:nowrap; flex-shrink:0;">ใช้โค้ด</button>
+            </div>
+          </div>
+
+          <h4 class="mb-3 flex items-center gap-2"><i class="fa-solid fa-qrcode text-primary"></i> ชำระเงิน</h4>
+          <div class="card-flat p-3 mb-4 text-center" style="border-radius:14px;">
+            ${app.state.settings.qrUrl ? `<img src="${app.state.settings.qrUrl}" style="max-height:140px; margin:0 auto 10px; border-radius:12px; display:block;">` : `<i class="fa-solid fa-qrcode" style="font-size:56px; color:var(--primary); display:block; margin-bottom:10px;"></i>`}
+            <div class="font-bold text-muted text-sm">${app.state.settings.bank}</div>
+            <div class="font-bold text-primary" style="font-size:1.1rem; letter-spacing:1px;">${app.state.settings.accNo}</div>
+            <div class="text-muted text-sm">${app.state.settings.accName}</div>
+          </div>
+          
+          <div class="input-group">
+            <label>แนบสลิปโอนเงิน <span class="text-danger">*</span></label>
+            <input type="file" accept="image/*" class="input-control" onchange="logic.handleFileUpload(event, 'slip')">
+            <img id="preview-slip" style="max-height:100px; display:none; margin-top:8px; border-radius:8px; border:1px solid var(--border); object-fit:cover;">
+          </div>
+
+          <button class="btn btn-primary w-full btn-lg mt-2" onclick="logic.confirmBooking(${c.id}, ${c.price})">
+            <i class="fa-solid fa-check-circle"></i> ยืนยันการจอง
+          </button>
+          <p class="text-center text-muted mt-2" style="font-size:0.78rem;"><i class="fa-solid fa-shield-halved text-success"></i> การจองจะมีผลหลังแอดมินตรวจสอบสลิป</p>
+        </div>
+      </div>
+      <style>@media(max-width:768px){ #booking-grid { grid-template-columns: 1fr !important; } }</style>
+    `, 'modal-lg', `${c.name} · ฿${utils.formatMoney(c.price)}/วัน`);
+  },
+
+  showMyBookings() {
+    const myBks = app.state.bookings.filter(b => b.userId === app.currentUser.id).sort((a,b) => new Date(b.dateFrom)-new Date(a.dateFrom));
+    let html = '';
+    if(myBks.length === 0) {
+      html = `<div class="empty-state"><i class="fa-solid fa-calendar-xmark"></i><p>ยังไม่มีประวัติการจอง</p><button class="btn btn-primary btn-sm mt-4" onclick="ui.closeModal()">เลือกดูรถ</button></div>`;
     } else {
-      csvContent += "Date,UserName,Type,Amount,Status,Remark\n";
-      data.forEach(t => { 
-        let d = new Date(t.date).toLocaleString('th-TH');
-        let amt = t.amount ? t.amount : 0;
-        let rm = t.remark ? t.remark : '';
-        csvContent += `"${d}","${t.userName}","${t.type}","${amt}","${t.status}","${rm}"\n`; 
+      html = myBks.map(b => {
+        const c = app.state.cars.find(x => x.id === b.carId);
+        const st = utils.getBookingStatusDisplay(b);
+        return `
+        <div class="card mb-3 p-4">
+          <div class="flex justify-between items-center mb-3">
+            <div class="font-bold text-primary"><i class="fa-solid fa-ticket"></i> ${b.id}</div>
+            <span class="badge badge-${st.class}">${st.text}</span>
+          </div>
+          <div class="flex gap-3 mb-3">
+            ${c && c.images[0] ? `<img src="${c.images[0]}" style="width:64px; height:48px; border-radius:10px; object-fit:cover; flex-shrink:0;">` : ''}
+            <div>
+              <h4 style="font-size:1rem; margin-bottom:2px;">${c ? c.name : 'Unknown Car'}</h4>
+              <div class="text-muted text-sm"><i class="fa-regular fa-calendar"></i> ${utils.formatDate(b.dateFrom)} – ${utils.formatDate(b.dateTo)}</div>
+              <div class="font-bold" style="color:var(--primary); margin-top:2px;">฿${utils.formatMoney(b.total + (b.fine || 0))} ${b.fine ? `<span class="text-danger text-sm">(รวมค่าปรับ)</span>`:''}</div>
+            </div>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="btn btn-outline btn-sm" onclick="ui.showReceiptModal('${b.id}')"><i class="fa-solid fa-file-invoice"></i> ดูบิล</button>
+            ${b.status === 'Completed' && !b.isReviewed ? `<button class="btn btn-warning btn-sm" onclick="ui.showReviewModal('${b.id}')"><i class="fa-solid fa-star"></i> รีวิวรับ 50 แต้ม</button>` : ''}
+            ${b.isReviewed ? `<span class="badge badge-success"><i class="fa-solid fa-check"></i> รีวิวแล้ว</span>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+    this.showModal('ประวัติการจองของฉัน', html, '', `${app.currentUser.name} · ${app.currentUser.points} คะแนนสะสม`);
+  },
+
+  showReceiptModal(bId) {
+    const b = app.state.bookings.find(x => x.id === bId);
+    if(!b) return utils.showToast('ไม่พบข้อมูลการจอง', 'error');
+    const u = app.state.users.find(x => x.id === b.userId);
+    const c = app.state.cars.find(x => x.id === b.carId);
+    const bPick = app.state.branches.find(br => br.id === b.pickBranch)?.name || b.pickBranch;
+    const bDrop = app.state.branches.find(br => br.id === b.dropBranch)?.name || b.dropBranch;
+    const st = utils.getBookingStatusDisplay(b);
+    const shareLink = window.location.origin + window.location.pathname + `?receipt=${b.id}`;
+
+    this.showModal(`ใบยืนยันการจอง`, `
+      <div id="print-area">
+        <div class="text-center mb-4">
+          ${app.state.settings.logoUrl ? `<img src="${app.state.settings.logoUrl}" style="max-height:48px; margin:0 auto 10px; display:block;">` : `<h2 class="text-primary"><i class="fa-solid fa-bolt"></i> ${app.state.settings.storeName}</h2>`}
+          <p class="text-muted text-sm">ใบยืนยันการจองรถยนต์ไฟฟ้า (Booking Confirmation)</p>
+          <p class="text-muted text-sm">โทร: ${app.state.settings.phone}</p>
+        </div>
+        
+        <div class="receipt-box">
+          <div class="info-row"><span class="info-row-label">รหัสการจอง</span><span class="info-row-value font-bold text-primary">${b.id}</span></div>
+          <div class="info-row"><span class="info-row-label">วันที่ทำรายการ</span><span class="info-row-value">${new Date().toLocaleDateString('th-TH')}</span></div>
+          <div class="info-row" style="border:none;"><span class="info-row-label">สถานะ</span><span class="info-row-value"><span class="badge badge-${st.class}">${st.text}</span></span></div>
+        </div>
+
+        <div class="receipt-box">
+          <h4 class="mb-3" style="font-size:0.95rem; border-bottom:1px solid var(--border); padding-bottom:10px;">ข้อมูลผู้เช่าและรถยนต์</h4>
+          <div class="info-row"><span class="info-row-label">ชื่อผู้เช่า</span><span class="info-row-value">${u.name} (${u.phone})</span></div>
+          <div class="info-row" style="border:none;"><span class="info-row-label">รุ่นรถยนต์</span><span class="info-row-value">${c.name} (${c.type})</span></div>
+        </div>
+
+        <div class="receipt-box">
+          <h4 class="mb-3" style="font-size:0.95rem; border-bottom:1px solid var(--border); padding-bottom:10px;">รายละเอียดการเช่า</h4>
+          <div class="info-row"><span class="info-row-label"><i class="fa-solid fa-location-dot text-primary"></i> รับรถที่</span><span class="info-row-value">${bPick}<br><span class="text-muted text-sm">${utils.formatDate(b.dateFrom)}</span></span></div>
+          <div class="info-row"><span class="info-row-label"><i class="fa-solid fa-map-pin text-warning"></i> คืนรถที่</span><span class="info-row-value">${bDrop}<br><span class="text-muted text-sm">${utils.formatDate(b.dateTo)}</span></span></div>
+          <div class="info-row" style="border:none;"><span class="info-row-label">ระยะเวลา</span><span class="info-row-value font-bold text-info">${b.days} วัน</span></div>
+        </div>
+
+        <div class="receipt-box text-right" style="background:var(--primary-light);">
+          <div class="text-muted text-sm">ยอดชำระสุทธิ</div>
+          <div class="font-bold text-primary" style="font-size:2.2rem; line-height:1.1;">฿${utils.formatMoney(b.total)}</div>
+          ${b.fine ? `<div class="text-danger mt-2">ยอดค่าปรับ: + ฿${utils.formatMoney(b.fine)}</div><div class="font-bold text-danger" style="font-size:1.5rem;">รวม: ฿${utils.formatMoney(b.total + b.fine)}</div>` : ''}
+        </div>
+      </div>
+      
+      <div class="flex gap-2 no-print mt-4" style="flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm flex-1" onclick="utils.copyToClipboard('${shareLink}')"><i class="fa-solid fa-link"></i> คัดลอกลิงก์</button>
+        <button class="btn btn-outline btn-sm flex-1" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์/PDF</button>
+        <button class="btn btn-primary btn-sm flex-1" onclick="ui.closeModal()"><i class="fa-solid fa-check"></i> ปิด</button>
+      </div>
+    `);
+  },
+
+  showReviewModal(bId) {
+    this.showModal('รีวิวการเช่ารถ', `
+      <div class="text-center mb-4">
+        <p class="text-muted mb-3" style="font-size:0.9rem;">ให้คะแนนประสบการณ์การเช่ารถของคุณ</p>
+        <div id="star-rating" style="font-size:2.2rem; color:var(--warning); cursor:pointer; display:flex; justify-content:center; gap:6px;">
+          ${[1,2,3,4,5].map(i => `<i class="fa-solid fa-star" onclick="logic.setStar(${i})" onmouseover="logic.hoverStar(${i})" onmouseout="logic.resetStarHover()"></i>`).join('')}
+        </div>
+        <div id="star-label" class="text-muted text-sm mt-2">คลิกเพื่อให้คะแนน</div>
+      </div>
+      <div class="input-group">
+        <label>ความคิดเห็น <span class="text-muted">(ถ้ามี)</span></label>
+        <textarea class="input-control" rows="3" placeholder="ประทับใจบริการอย่างไรบ้าง?"></textarea>
+      </div>
+      <button class="btn btn-warning w-full btn-lg" onclick="logic.submitReview('${bId}')">
+        <i class="fa-solid fa-star"></i> ส่งรีวิวรับ 50 แต้ม
+      </button>
+    `, '', 'ช่วยให้คะแนนเพื่อพัฒนาบริการ');
+  },
+
+  showAdminBookingModal(bId) {
+    const b = app.state.bookings.find(x => x.id === bId);
+    const u = app.state.users.find(x => x.id === b.userId);
+    const c = app.state.cars.find(x => x.id === b.carId);
+    const st = utils.getBookingStatusDisplay(b);
+    
+    this.showModal(`จัดการคำสั่งจอง: ${bId}`, `
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 24px;" id="admin-bk-grid">
+        <div>
+          <h4 class="mb-3 text-primary"><i class="fa-solid fa-user"></i> ข้อมูลลูกค้า</h4>
+          <div class="card-flat p-3 mb-4" style="border-radius:14px;">
+            <div class="info-row"><span class="info-row-label">ชื่อ</span><span class="info-row-value font-bold">${u.name}</span></div>
+            <div class="info-row"><span class="info-row-label">เบอร์โทร</span><span class="info-row-value">${u.phone}</span></div>
+            <div class="info-row" style="border:none;"><span class="info-row-label">รถที่จอง</span><span class="info-row-value font-bold text-primary">${c.name}</span></div>
+          </div>
+          
+          <h4 class="mb-3 text-warning"><i class="fa-solid fa-calendar"></i> แก้ไขวันและราคา</h4>
+          <div class="input-group"><label>วันรับรถ</label><input type="date" id="adm-date-from" class="input-control" value="${b.dateFrom}" onchange="logic.recalcAdminBookingPrice(${c.price})"></div>
+          <div class="input-group"><label>วันคืนรถ</label><input type="date" id="adm-date-to" class="input-control" value="${b.dateTo}" onchange="logic.recalcAdminBookingPrice(${c.price})"></div>
+          <div class="input-group"><label>ยอดชำระสุทธิ (บาท)</label><input type="number" id="adm-total" class="input-control" value="${b.total}"></div>
+          <div class="input-group">
+            <label>ค่าปรับล่าช้า (บาท)</label>
+            <input type="number" id="adm-fine" class="input-control" value="${b.fine || 0}" placeholder="0">
+            <small class="text-muted mt-1 block">สถานะปัจจุบัน: <span class="badge badge-${st.class}">${st.text}</span></small>
+          </div>
+          <div class="input-group">
+            <label>เปลี่ยนสถานะรายการ</label>
+            <select id="adm-status" class="input-control">
+              <option value="Pending" ${b.status==='Pending'?'selected':''}>รอตรวจสอบ (Pending)</option>
+              <option value="Confirmed" ${b.status==='Confirmed'?'selected':''}>อนุมัติสำเร็จ (Confirmed)</option>
+              <option value="Active" ${b.status==='Active'?'selected':''}>กำลังใช้งาน (Active)</option>
+              <option value="Completed" ${b.status==='Completed'?'selected':''}>คืนรถแล้ว (Completed)</option>
+              <option value="Cancelled" ${b.status==='Cancelled'?'selected':''}>ยกเลิก (Cancelled)</option>
+            </select>
+          </div>
+        </div>
+        
+        <div>
+          <h4 class="mb-3 text-primary"><i class="fa-solid fa-file-image"></i> เอกสาร & สลิป</h4>
+          <div class="card-flat p-3 text-center mb-4" style="border-radius:14px; border-color:var(--warning);">
+            <div class="font-bold mb-2 text-primary" id="adm-display-total">ยอดโอน: ฿${utils.formatMoney(b.total)}</div>
+            ${b.slipUrl 
+              ? `<img src="${b.slipUrl}" style="max-height:160px; border-radius:10px; border:1px solid var(--border); display:block; margin:0 auto 10px; object-fit:contain;">
+                 <button class="btn btn-outline btn-sm w-full" onclick="window.open('${b.slipUrl}')"><i class="fa-solid fa-expand"></i> ดูสลิปเต็ม</button>` 
+              : `<div class="empty-state" style="padding:24px;">
+                   <i class="fa-solid fa-file-image" style="font-size:2rem; opacity:0.3; display:block; margin-bottom:8px;"></i>
+                   <p style="font-size:0.88rem;">ไม่มีภาพสลิป</p>
+                 </div>`}
+          </div>
+          
+          <div class="flex gap-2 mb-4">
+            ${b.idCardUrl 
+              ? `<button class="btn btn-outline btn-sm flex-1" onclick="window.open('${b.idCardUrl}')"><i class="fa-solid fa-id-card"></i> บัตรปชช.</button>` 
+              : `<button class="btn btn-outline btn-sm flex-1" disabled style="opacity:0.4;"><i class="fa-solid fa-id-card"></i> ไม่มีบัตรปชช.</button>`}
+            ${b.licenseUrl 
+              ? `<button class="btn btn-outline btn-sm flex-1" onclick="window.open('${b.licenseUrl}')"><i class="fa-solid fa-car"></i> ใบขับขี่</button>` 
+              : `<button class="btn btn-outline btn-sm flex-1" disabled style="opacity:0.4;"><i class="fa-solid fa-car"></i> ไม่มีใบขับขี่</button>`}
+          </div>
+          
+          <button class="btn btn-primary w-full btn-lg" onclick="logic.updateBookingStatus('${bId}')">
+            <i class="fa-solid fa-save"></i> บันทึกข้อมูลทั้งหมด
+          </button>
+        </div>
+      </div>
+      <style>@media(max-width:768px){ #admin-bk-grid { grid-template-columns: 1fr !important; } }</style>
+    `, 'modal-lg', `${u.name} · ${c.name}`);
+  },
+
+  showCRMEditModal(uId) {
+    const u = app.state.users.find(x => x.id === uId);
+    const bCount = app.state.bookings.filter(b => b.userId === uId).length;
+    this.showModal(`แก้ไขข้อมูลลูกค้า`, `
+      <div class="text-center mb-4">
+        <div style="width:60px; height:60px; border-radius:50%; background:var(--primary-light); display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:var(--primary); margin:0 auto 10px; font-weight:700;">${u.name.charAt(0)}</div>
+        <div class="font-bold">${u.name}</div>
+        <div class="text-muted text-sm">${bCount} ครั้งที่เช่า</div>
+      </div>
+      <div class="input-group"><label>เบอร์โทรศัพท์</label><input type="text" id="crm-phone" class="input-control" value="${u.phone}"></div>
+      <div class="input-group">
+        <label>ระดับสมาชิก (Tier)</label>
+        <select id="crm-tier" class="input-control">
+          <option ${u.tier==='Silver'?'selected':''}>Silver</option>
+          <option ${u.tier==='Gold'?'selected':''}>Gold</option>
+          <option ${u.tier==='Platinum'?'selected':''}>Platinum</option>
+        </select>
+      </div>
+      <div class="input-group mb-6"><label>คะแนนสะสม (แต้ม)</label><input type="number" id="crm-pts" class="input-control" value="${u.points}"></div>
+      <button class="btn btn-primary w-full btn-lg" onclick="logic.saveCRM('${uId}')"><i class="fa-solid fa-save"></i> บันทึกการเปลี่ยนแปลง</button>
+    `, '', u.phone);
+  },
+
+  showCarFormModal(carId = null) {
+    const c = carId ? app.state.cars.find(x => x.id === carId) : { name:'', type:'Sedan', price:1000, range:400, seats:5, images:[], features:'' };
+    const tOpts = app.state.carTypes.filter(t=>t!=='ทั้งหมด').map(t => `<option value="${t}" ${c.type===t?'selected':''}>${t}</option>`).join('');
+    const existImgHtml = c.images.map(img => `<img src="${img}" style="max-height:50px; border-radius:6px; object-fit:cover;">`).join('');
+
+    this.showModal(carId ? 'แก้ไขข้อมูลรถ' : 'เพิ่มรถยนต์ใหม่', `
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div class="input-group"><label>ชื่อรุ่นรถยนต์ <span class="text-danger">*</span></label><input type="text" id="car-name" class="input-control" value="${c.name}" placeholder="เช่น Tesla Model 3"></div>
+        <div class="input-group"><label>ประเภทรถ</label><select id="car-type" class="input-control">${tOpts}</select></div>
+        <div class="input-group"><label>ราคาเช่า/วัน (บาท)</label><input type="number" id="car-price" class="input-control" value="${c.price}"></div>
+        <div class="input-group"><label>ระยะทางต่อชาร์จ (km)</label><input type="number" id="car-range" class="input-control" value="${c.range}"></div>
+        <div class="input-group"><label>จำนวนที่นั่ง</label><input type="number" id="car-seats" class="input-control" value="${c.seats}"></div>
+        <div class="input-group">
+          <label>รูปภาพรถ <span class="text-muted">(เลือกได้หลายรูป)</span></label>
+          <input type="file" multiple accept="image/*" class="input-control" onchange="logic.handleMultiFileUpload(event, 'carimgs')">
+          <div id="preview-carimgs" class="flex gap-2 mt-2 flex-wrap">${existImgHtml}</div>
+          ${carId ? `<small class="text-muted">หากไม่อัปโหลดใหม่จะใช้รูปเดิม</small>` : ''}
+        </div>
+      </div>
+      <div class="input-group mt-2"><label>ฟีเจอร์เด่น <span class="text-muted">(คั่นด้วยลูกน้ำ)</span></label><input type="text" id="car-features" class="input-control" value="${c.features}" placeholder="Autopilot, จอ 15 นิ้ว, หลังคาแก้ว"></div>
+      <button class="btn btn-primary w-full btn-lg mt-4" onclick="logic.saveCar(${carId})">
+        <i class="fa-solid fa-save"></i> บันทึกข้อมูลรถ
+      </button>
+    `, '', carId ? `แก้ไขข้อมูล ${c.name}` : 'กรอกข้อมูลรถยนต์ใหม่');
+  },
+
+  renderChart() {
+    const ctx = document.getElementById('incomeChart');
+    if(!ctx) return;
+    if(window.myChart) window.myChart.destroy();
+    const isDark = app.state.theme === 'dark';
+    const textColor = isDark ? '#94a3b8' : '#64748b';
+    const gridColor = isDark ? '#334155' : '#f1f5f9';
+    window.myChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'],
+        datasets: [{
+          label: 'รายได้ (บาท)',
+          data: [15000, 22000, 18000, 25000, 32000, 45000, 38000],
+          backgroundColor: isDark 
+            ? ['rgba(61,196,181,0.6)','rgba(61,196,181,0.6)','rgba(61,196,181,0.6)','rgba(61,196,181,0.6)','rgba(61,196,181,0.8)','rgba(61,196,181,1)','rgba(61,196,181,0.8)']
+            : ['rgba(15,157,141,0.4)','rgba(15,157,141,0.5)','rgba(15,157,141,0.4)','rgba(15,157,141,0.6)','rgba(15,157,141,0.7)','rgba(15,157,141,1)','rgba(15,157,141,0.8)'],
+          borderRadius: 8,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { 
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context) => ` ฿${utils.formatMoney(context.raw)}`
+            }
+          }
+        },
+        scales: {
+          y: { 
+            ticks: { color: textColor, callback: (v) => '฿' + utils.formatMoney(v) }, 
+            grid: { color: gridColor },
+            border: { display: false }
+          },
+          x: { 
+            ticks: { color: textColor }, 
+            grid: { display: false },
+            border: { display: false }
+          }
+        }
+      }
+    });
+  },
+
+  renderTimeline() {
+    const container = document.getElementById('timeline-container');
+    if(!container) return;
+    const today = new Date(); today.setHours(0,0,0,0);
+    let html = `<div class="timeline-grid"><div class="tl-cell tl-header">รถยนต์ / วันที่</div>`;
+    let daysArray = [];
+    for(let i=0; i<14; i++) {
+      let d = new Date(today); d.setDate(d.getDate() + i);
+      daysArray.push(d);
+      const isToday = i === 0;
+      html += `<div class="tl-cell tl-header" style="${isToday?'color:var(--primary);font-weight:700;':''}">${d.getDate()}/${d.getMonth()+1}${isToday?'<br><span style="font-size:0.6rem;">(วันนี้)</span>':''}</div>`;
+    }
+    app.state.cars.forEach(car => {
+      html += `<div class="tl-cell tl-car-name">${car.name}</div>`;
+      const carBks = app.state.bookings.filter(b => b.carId === car.id && b.status !== 'Cancelled' && b.status !== 'Completed');
+      daysArray.forEach(d => {
+        const dTime = d.getTime();
+        let cellHtml = '';
+        carBks.forEach(b => {
+          const bStart = new Date(b.dateFrom).getTime();
+          const bEnd = new Date(b.dateTo).getTime();
+          if(dTime >= bStart && dTime <= bEnd) {
+            const isStart = dTime === bStart;
+            let bg = b.status === 'Confirmed' ? 'var(--info)' : (b.status === 'Active' ? 'var(--success)' : 'var(--warning)');
+            cellHtml = `<div class="tl-bar" style="background:${bg}; left:1px; right:1px; width:calc(100% - 2px); border-radius:${isStart?'4px 0 0 4px':'0'}" title="${b.id}">${isStart ? b.id : ''}</div>`;
+          }
+        });
+        html += `<div class="tl-cell">${cellHtml}</div>`;
       });
+    });
+    html += `</div>`;
+    container.innerHTML = html;
+  }
+};
+
+// --- 7. BUSINESS LOGIC ---
+const logic = {
+  async handleFileUpload(event, targetKey) {
+    const file = event.target.files[0];
+    if(!file) return;
+    try {
+      const base64Str = await utils.compressImage(file);
+      app.tempUploads[targetKey] = base64Str;
+      const previewEl = document.getElementById(`preview-${targetKey}`);
+      if(previewEl) { previewEl.src = base64Str; previewEl.style.display = 'block'; }
+      utils.showToast('โหลดภาพสำเร็จ', 'success');
+    } catch(err) { utils.showToast('ไม่สามารถโหลดภาพได้', 'error'); }
+  },
+
+  async handleMultiFileUpload(event, targetKey) {
+    const files = event.target.files;
+    if(!files.length) return;
+    app.tempUploads[targetKey] = [];
+    const previewContainer = document.getElementById(`preview-${targetKey}`);
+    if(previewContainer) previewContainer.innerHTML = '';
+    try {
+      for(let f of files) {
+        const b64 = await utils.compressImage(f);
+        app.tempUploads[targetKey].push(b64);
+        if(previewContainer) previewContainer.innerHTML += `<img src="${b64}" style="max-height:50px; border-radius:6px; object-fit:cover;">`;
+      }
+      utils.showToast(`โหลดภาพสำเร็จ ${files.length} รูป`, 'success');
+    } catch(err) { utils.showToast('เกิดข้อผิดพลาดในการโหลดภาพ', 'error'); }
+  },
+
+  login() {
+    const name = document.getElementById('log-name').value.trim();
+    const phone = document.getElementById('log-phone').value.trim();
+    const pass = document.getElementById('log-pass').value.trim();
+    if(!phone || !pass) return utils.showToast('กรุณากรอกเบอร์โทรและรหัสผ่าน', 'error');
+    
+    let user = app.state.users.find(u => u.phone === phone);
+    if(user) {
+      if(user.password === pass) {
+        app.currentUser = user;
+        sessionStorage.setItem('ev_user_id', user.id);
+        utils.showToast(`ยินดีต้อนรับกลับ ${user.name} 👋`, 'success');
+        ui.closeModal();
+        app.navigate(user.role.includes('admin') ? 'admin_dashboard' : 'home');
+      } else {
+        utils.showToast('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่', 'error');
+      }
+    } else {
+      if(!name) return utils.showToast('ผู้ใช้ใหม่ กรุณากรอกชื่อ-นามสกุล', 'error');
+      const realUsersCount = app.state.users.filter(u => u.id !== 'A001' && u.id !== 'U001').length;
+      const newRole = realUsersCount === 0 ? 'admin_master' : 'user';
+      user = { 
+        id: (newRole==='admin_master' ? 'A' : 'U') + Math.floor(1000 + Math.random() * 9000), 
+        name, phone, password: pass, email: '', 
+        role: newRole, tier: newRole==='admin_master' ? 'Admin' : 'Silver', 
+        points: app.state.settings.signupPts 
+      };
+      app.state.users.push(user);
+      app.currentUser = user;
+      sessionStorage.setItem('ev_user_id', user.id);
+      app.saveState();
+      if(newRole === 'admin_master') {
+        utils.showToast(`ลงทะเบียนสำเร็จ! คุณได้รับสิทธิ์ Master Admin 🎉`, 'success');
+        ui.closeModal();
+        app.navigate('admin_dashboard');
+      } else {
+        utils.showToast(`สมัครสมาชิกสำเร็จ! รับฟรี ${app.state.settings.signupPts} แต้ม 🎁`, 'success');
+        ui.closeModal();
+        app.navigate('home');
+      }
     }
-    
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `export_${type}_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  },
 
-  window.backupToTelegram = async () => {
-    showLoading(true);
-    let userCount = window.appState.users ? window.appState.users.length : 0;
-    
-    let totalBal = 0;
-    if(window.appState.users) {
-       for(let i=0; i<window.appState.users.length; i++){
-          totalBal += (window.appState.users[i].balance ? window.appState.users[i].balance : 0);
-       }
+  logout() {
+    app.currentUser = null;
+    sessionStorage.removeItem('ev_user_id');
+    utils.showToast('ออกจากระบบแล้ว', 'success');
+    app.navigate('home');
+  },
+
+  applyPromo(carPrice) {
+    const code = document.getElementById('promo-code').value.toUpperCase();
+    const promo = app.state.promotions.find(p => p.code === code);
+    if(!promo) return utils.showToast('โค้ดส่วนลดไม่ถูกต้อง', 'error');
+    const dFrom = document.getElementById('bk-edit-dfrom').value;
+    const dTo = document.getElementById('bk-edit-dto').value;
+    const days = utils.calcDays(dFrom, dTo);
+    const baseTotal = carPrice * days;
+    let discountAmt = promo.type === 'percent' ? baseTotal * (promo.discount / 100) : promo.discount;
+    let net = Math.max(0, baseTotal - discountAmt);
+    document.getElementById('book-discount').textContent = `-฿${utils.formatMoney(discountAmt)}`;
+    document.getElementById('book-net').textContent = `฿${utils.formatMoney(net)}`;
+    document.getElementById('promo-code').disabled = true;
+    document.getElementById('book-net').dataset.net = net;
+    utils.showToast(`✅ ใช้โค้ดสำเร็จ! ลด ฿${utils.formatMoney(discountAmt)}`, 'success');
+  },
+
+  recalcCustomerBookingPrice(carPrice) {
+    const dFrom = document.getElementById('bk-edit-dfrom').value;
+    const dTo = document.getElementById('bk-edit-dto').value;
+    if(dFrom && dTo) {
+      app.searchParams.dateFrom = dFrom; app.searchParams.dateTo = dTo;
+      const days = utils.calcDays(dFrom, dTo);
+      const baseTotal = days * carPrice;
+      document.getElementById('bk-disp-days').innerHTML = `<i class="fa-solid fa-calendar-days"></i> รวม ${days} วัน`;
+      document.getElementById('bk-disp-renttext').innerText = `ค่าเช่า (${days} วัน)`;
+      document.getElementById('bk-disp-rentprice').innerText = `฿${utils.formatMoney(baseTotal)}`;
+      document.getElementById('book-net').innerText = `฿${utils.formatMoney(baseTotal)}`;
+      document.getElementById('book-net').dataset.net = baseTotal;
+      document.getElementById('book-discount').textContent = `฿0`;
+      const promoEl = document.getElementById('promo-code');
+      if(promoEl) { promoEl.disabled = false; promoEl.value = ''; }
     }
-    
-    let txCount = window.appState.transactions ? window.appState.transactions.length : 0;
-    
-    let msg = `📦 <b>Weekly Backup Report</b>\n` +
-              `วันที่: ${new Date().toLocaleString('th-TH')}\n\n` +
-              `👥 จำนวนสมาชิกรวม: ${userCount}\n` +
-              `💰 ยอดเงินออมในระบบรวม: ฿${totalBal.toLocaleString()}\n` +
-              `📋 จำนวนธุรกรรมทั้งหมด: ${txCount}\n\n` +
-              `<i>หมายเหตุ: แอดมินสามารถโหลดข้อมูลแบบละเอียด(Excel) ได้จากระบบหลังบ้าน</i>`;
-    
-    await sendTgMsg(msg);
-    try { localStorage.setItem('goldAppLastBackup', Date.now().toString()); } catch(e){}
-    showToast("ส่ง Backup เข้า Telegram สำเร็จ");
-    setTimeout(() => { showLoading(false); }, 200);
-  };
+  },
 
-  const checkAndRunBackup = () => {
-    let last = null;
-    try { last = localStorage.getItem('goldAppLastBackup'); } catch(e){}
-    const now = Date.now();
-    if(!last || (now - parseInt(last)) > 604800000) {
-       backupToTelegram();
+  confirmBooking(carId, defaultPricePerDay) {
+    if(!app.tempUploads['slip']) return utils.showToast('กรุณาอัปโหลดรูปสลิปโอนเงินก่อน', 'warning');
+    const netVal = document.getElementById('book-net').dataset.net;
+    const finalTotal = netVal ? parseFloat(netVal) : (defaultPricePerDay * utils.calcDays(app.searchParams.dateFrom, app.searchParams.dateTo));
+    const bId = "BK-" + Math.floor(1000 + Math.random() * 9000);
+    const newBooking = {
+      id: bId, userId: app.currentUser.id, carId: carId,
+      pickBranch: app.searchParams.pick, dropBranch: app.searchParams.drop,
+      dateFrom: app.searchParams.dateFrom, dateTo: app.searchParams.dateTo,
+      days: utils.calcDays(app.searchParams.dateFrom, app.searchParams.dateTo),
+      total: finalTotal, status: "Pending",
+      slipUrl: app.tempUploads['slip'] || '',
+      idCardUrl: app.tempUploads['idcard'] || '',
+      licenseUrl: app.tempUploads['license'] || '',
+      contractUrl: null, isReviewed: false, fine: 0
+    };
+    app.state.bookings.push(newBooking);
+    app.saveState();
+    const user = app.currentUser;
+    const car = app.state.cars.find(c => c.id === carId);
+    utils.sendTelegramNotification(newBooking, car, user);
+    app.tempUploads = {};
+    utils.showToast('สร้างรายการจองเรียบร้อย! แอดมินกำลังตรวจสอบ 🎉', 'success');
+    app.renderCarGrid();
+    ui.showReceiptModal(bId);
+  },
+
+  recalcAdminBookingPrice(carPricePerDay) {
+    const dFrom = document.getElementById('adm-date-from').value;
+    const dTo = document.getElementById('adm-date-to').value;
+    if(dFrom && dTo) {
+      const days = utils.calcDays(dFrom, dTo);
+      const newTotal = days * carPricePerDay;
+      document.getElementById('adm-total').value = newTotal;
+      document.getElementById('adm-display-total').innerText = `ยอดใหม่: ฿${utils.formatMoney(newTotal)} (${days} วัน)`;
     }
-  };
+  },
 
-  document.addEventListener('DOMContentLoaded', initApp);
+  updateBookingStatus(bId) {
+    const b = app.state.bookings.find(x => x.id === bId);
+    const newStatus = document.getElementById('adm-status').value;
+    const newDFrom = document.getElementById('adm-date-from').value;
+    const newDTo = document.getElementById('adm-date-to').value;
+    const newTotal = parseFloat(document.getElementById('adm-total').value);
+    const newFine = parseFloat(document.getElementById('adm-fine').value) || 0;
+    if(b.status !== 'Confirmed' && newStatus === 'Confirmed') {
+      const u = app.state.users.find(x=>x.id===b.userId);
+      if(u) u.points += Math.floor(newTotal / 100);
+    }
+    b.status = newStatus; b.dateFrom = newDFrom; b.dateTo = newDTo;
+    b.days = utils.calcDays(newDFrom, newDTo); b.total = newTotal; b.fine = newFine;
+    app.saveState();
+    ui.closeModal();
+    utils.showToast('อัปเดตข้อมูลการจองสำเร็จ', 'success');
+    app.renderAdminTab('bookings');
+  },
 
+  saveCRM(uId) {
+    const u = app.state.users.find(x => x.id === uId);
+    u.phone = document.getElementById('crm-phone').value;
+    u.tier = document.getElementById('crm-tier').value;
+    u.points = parseInt(document.getElementById('crm-pts').value) || 0;
+    app.saveState();
+    ui.closeModal();
+    utils.showToast('อัปเดตข้อมูลลูกค้าสำเร็จ', 'success');
+    app.renderAdminTab('crm');
+  },
+
+  changeUserRole(uId, newRole) {
+    if(!app.isMaster()) return utils.showToast('เฉพาะ Master Admin เท่านั้น', 'error');
+    const u = app.state.users.find(x => x.id === uId);
+    if(u) { u.role = newRole; app.saveState(); utils.showToast(`เปลี่ยนสิทธิ์ ${u.name} เรียบร้อย`, 'success'); app.renderAdminTab('admins'); }
+  },
+
+  saveCar(carId) {
+    const name = document.getElementById('car-name').value.trim();
+    if(!name) return utils.showToast('กรุณากรอกชื่อรถ', 'error');
+    const newCar = {
+      id: carId || Date.now(), name,
+      type: document.getElementById('car-type').value,
+      price: parseFloat(document.getElementById('car-price').value) || 0,
+      range: parseInt(document.getElementById('car-range').value) || 0,
+      seats: parseInt(document.getElementById('car-seats').value) || 0,
+      features: document.getElementById('car-features').value,
+      status: "Available", rating: 5.0, reviews: 0
+    };
+    if(app.tempUploads['carimgs'] && app.tempUploads['carimgs'].length > 0) {
+      newCar.images = app.tempUploads['carimgs'];
+    } else if(carId) {
+      const existCar = app.state.cars.find(c => c.id === carId);
+      newCar.images = existCar.images;
+    } else { newCar.images = [MOCK_IMAGES[0]]; }
+    if(carId) {
+      const idx = app.state.cars.findIndex(c => c.id === carId);
+      if(idx > -1) { newCar.rating = app.state.cars[idx].rating; newCar.reviews = app.state.cars[idx].reviews; app.state.cars[idx] = newCar; }
+    } else { app.state.cars.push(newCar); }
+    app.saveState(); app.tempUploads = {}; ui.closeModal();
+    utils.showToast(carId ? 'แก้ไขข้อมูลรถสำเร็จ' : 'เพิ่มรถใหม่สำเร็จ', 'success');
+    app.renderAdminTab('cars');
+  },
+
+  deleteCar(carId) {
+    if(confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรถคันนี้ออกจากระบบ?')) {
+      app.state.cars = app.state.cars.filter(c => c.id !== carId);
+      app.saveState(); utils.showToast('ลบรถสำเร็จ', 'success'); app.renderAdminTab('cars');
+    }
+  },
+
+  _starRating: 0,
+  setStar(num) {
+    this._starRating = num;
+    const labels = ['', 'แย่มาก', 'พอใช้', 'ดี', 'ดีมาก', 'ยอดเยี่ยม'];
+    const stars = document.querySelectorAll('#star-rating i');
+    stars.forEach((s, idx) => { s.style.color = idx < num ? 'var(--warning)' : 'var(--border)'; });
+    const lbl = document.getElementById('star-label');
+    if(lbl) lbl.textContent = labels[num] || '';
+  },
+  hoverStar(num) {
+    const stars = document.querySelectorAll('#star-rating i');
+    stars.forEach((s, idx) => { s.style.color = idx < num ? 'var(--warning)' : 'var(--border)'; });
+  },
+  resetStarHover() { this.setStar(this._starRating); },
+
+  submitReview(bId) {
+    const b = app.state.bookings.find(x => x.id === bId);
+    b.isReviewed = true;
+    const u = app.state.users.find(x => x.id === app.currentUser.id);
+    if(u) { u.points += 50; app.currentUser.points = u.points; }
+    app.saveState(); ui.closeModal();
+    utils.showToast('ขอบคุณสำหรับรีวิว! คุณได้รับ 50 แต้ม ⭐', 'success');
+    app.render(); ui.showMyBookings();
+  },
+
+  saveSettings() {
+    app.state.settings.storeName = document.getElementById('set-store-name').value;
+    app.state.settings.heroTitle = document.getElementById('set-hero-title').value;
+    app.state.settings.heroSub = document.getElementById('set-hero-sub').value;
+    app.state.settings.phone = document.getElementById('set-phone').value;
+    app.state.settings.bank = document.getElementById('set-bank').value;
+    app.state.settings.accNo = document.getElementById('set-acc-no').value;
+    app.state.settings.accName = document.getElementById('set-acc-name').value;
+    if(app.tempUploads['setLogo']) app.state.settings.logoUrl = app.tempUploads['setLogo'];
+    if(app.tempUploads['setQR']) app.state.settings.qrUrl = app.tempUploads['setQR'];
+    app.saveState(); app.tempUploads = {};
+    utils.showToast('บันทึกการตั้งค่าร้านค้าสำเร็จ ✅', 'success');
+    app.render();
+  },
+
+  addBranch() {
+    const id = document.getElementById('new-branch-id').value.trim().toUpperCase();
+    const name = document.getElementById('new-branch-name').value.trim();
+    if(!id || !name) return utils.showToast('กรุณากรอกรหัสและชื่อสาขา', 'warning');
+    if(app.state.branches.find(b => b.id === id)) return utils.showToast('รหัสสาขานี้มีอยู่แล้ว', 'error');
+    app.state.branches.push({ id, name });
+    app.saveState(); utils.showToast('เพิ่มสาขาสำเร็จ', 'success'); app.renderAdminTab('settings');
+  },
+
+  deleteBranch(id) {
+    if(confirm('ต้องการลบสาขานี้ใช่หรือไม่?')) {
+      app.state.branches = app.state.branches.filter(b => b.id !== id);
+      app.saveState(); utils.showToast('ลบสาขาสำเร็จ', 'success'); app.renderAdminTab('settings');
+    }
+  },
+
+  exportExcel(type) {
+    if(!app.isMaster()) return utils.showToast('เฉพาะ Master Admin เท่านั้นที่ดาวน์โหลดได้', 'error');
+    const wb = XLSX.utils.book_new();
+    let data = [], filename = '';
+    if(type === 'bookings') {
+      data = app.state.bookings.map(b => ({ รหัสการจอง: b.id, รหัสลูกค้า: b.userId, รหัสรถ: b.carId, วันรับ: b.dateFrom, วันคืน: b.dateTo, จำนวนวัน: b.days, ยอดเงิน: b.total, ค่าปรับ: b.fine, สถานะ: b.status }));
+      filename = 'Bookings_Report.xlsx';
+    } else if(type === 'users') {
+      data = app.state.users.map(u => ({ รหัสลูกค้า: u.id, ชื่อ: u.name, เบอร์: u.phone, ระดับ: u.tier, คะแนน: u.points, บทบาท: u.role }));
+      filename = 'Customers_Report.xlsx';
+    } else if(type === 'cars') {
+      data = app.state.cars.map(c => { const bCount = app.state.bookings.filter(b => b.carId === c.id).length; return { รหัสรถ: c.id, ชื่อรุ่น: c.name, ประเภท: c.type, ราคาต่อวัน: c.price, จำนวนครั้งที่ถูกเช่า: bCount }; });
+      filename = 'Cars_Stats_Report.xlsx';
+    } else {
+      const ws1 = XLSX.utils.json_to_sheet(app.state.bookings);
+      const ws2 = XLSX.utils.json_to_sheet(app.state.users);
+      XLSX.utils.book_append_sheet(wb, ws1, "Bookings");
+      XLSX.utils.book_append_sheet(wb, ws2, "Users");
+      XLSX.writeFile(wb, "EV_Rental_Full_Report.xlsx");
+      return utils.showToast('Export Excel สำเร็จ', 'success');
+    }
+    const ws = XLSX.utils.json_to_sheet(data);
+    XLSX.utils.book_append_sheet(wb, ws, "Data");
+    XLSX.writeFile(wb, filename);
+    utils.showToast('Export Excel สำเร็จ', 'success');
+  }
+};
+
+app.renderCarGrid = function() {
+  const container = document.getElementById('car-grid-container');
+  if(!container) return;
+  let cars = this.state.cars;
+  if(this.searchParams.type !== 'ทั้งหมด') cars = cars.filter(c => c.type === this.searchParams.type);
+  
+  if(cars.length === 0) {
+    container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+      <i class="fa-solid fa-car-burst"></i>
+      <p>ไม่พบรถที่ตรงกับเงื่อนไขที่เลือก</p>
+      <button class="btn btn-outline btn-sm mt-4" onclick="app.searchParams.type='ทั้งหมด'; app.renderCarGrid();">ดูรถทั้งหมด</button>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = cars.map((c, idx) => {
+    const isAvail = utils.isCarAvailable(c.id, this.searchParams.dateFrom, this.searchParams.dateTo);
+    const badgeHtml = isAvail 
+      ? `<span class="badge badge-success car-status-badge" style="backdrop-filter:blur(8px); background:rgba(16,185,129,0.92);"><i class="fa-solid fa-check"></i> ว่าง</span>`
+      : `<span class="badge badge-danger car-status-badge" style="backdrop-filter:blur(8px); background:rgba(239,68,68,0.92);"><i class="fa-solid fa-times"></i> ติดจอง</span>`;
+    const featureTags = c.features.split(',').slice(0,2).map(f => `<span class="car-feature-tag">${f.trim()}</span>`).join('');
+
+    return `
+      <div class="card car-card" style="animation-delay:${idx * 0.05}s;">
+        <div class="car-img-container">
+          ${badgeHtml}
+          <div class="car-heart" onclick="this.classList.toggle('liked')" title="บันทึกรถคันนี้"><i class="fa-${this.classList && this.classList.contains('liked') ? 'solid' : 'regular'} fa-heart"></i></div>
+          <img src="${c.images[0]}" alt="${c.name}" loading="lazy">
+        </div>
+        <div class="p-4" style="flex:1; display:flex; flex-direction:column;">
+          <div class="flex justify-between items-start mb-1">
+            <h3 style="font-size:1.05rem; font-weight:700; cursor:pointer;" onclick="ui.showCarDetailModal(${c.id})">${c.name}</h3>
+            <span class="badge badge-info" style="flex-shrink:0;">${c.type}</span>
+          </div>
+          <div class="car-rating mb-2">
+            <i class="fa-solid fa-star" style="color:var(--warning);"></i> 
+            <span style="font-weight:600; color:var(--text-main);">${c.rating}</span>
+            <span>(${c.reviews} รีวิว)</span>
+          </div>
+          <div class="car-features-tags mb-2">${featureTags}</div>
+          <div class="flex items-center gap-2 text-muted text-sm mb-3">
+            <span><i class="fa-solid fa-battery-full text-success"></i> ${c.range}km</span>
+            <span>·</span>
+            <span><i class="fa-solid fa-users text-info"></i> ${c.seats} ที่นั่ง</span>
+          </div>
+          <div class="mt-auto flex justify-between items-center" style="border-top:1px solid var(--border); padding-top:14px;">
+            <div>
+              <span class="car-price">฿${utils.formatMoney(c.price)}</span>
+              <span class="text-muted text-sm">/วัน</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="ui.showCarDetailModal(${c.id})" ${isAvail?'':'style="opacity:0.6;"'}>
+              ${isAvail ? '<i class="fa-solid fa-arrow-right"></i> เลือก' : '<i class="fa-solid fa-lock"></i> ไม่ว่าง'}
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+};
+
+window.app = app;
+window.ui = ui;
+window.logic = logic;
+window.utils = utils;
+window.views = views;
+
+window.onload = () => { app.init(); };
 </script>
 </body>
 </html>
